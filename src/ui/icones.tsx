@@ -41,10 +41,6 @@ export function ReglagesArret() {
   return <Icone><path d="M4 6h16M4 12h16M4 18h16M8 3v6M16 9v6M10 15v6" /></Icone>;
 }
 
-export function AutoClic() {
-  return <Icone><path d="m5 3 14 10-7 1-3 7zM15 3v4M19 6l3-2" /></Icone>;
-}
-
 /** Cœur marqué « 1 » : le Fauchage laisse l'ennemi à 1 PV. */
 export function Fauchage({ taille }: { taille?: number } = {}) {
   return <Icone taille={taille}><path d={TRACE_FAUCHAGE} /></Icone>;

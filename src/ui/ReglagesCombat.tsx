@@ -1,8 +1,5 @@
-import { useId, useRef } from 'react';
 import type { ReglagesArret } from '../core/sauvegarde-types';
-import { BoutonAction } from './BoutonAction';
 import { Interrupteur } from './Interrupteur';
-import { ArretAuto, AutoAttaque, AutoClic, ReglagesArret as IconeReglagesArret } from './icones';
 
 export const optionsArret = [
   ['commun', 'Commun'], ['peuCommun', 'Peu commun'], ['rare', 'Rare'],
@@ -52,37 +49,4 @@ export function CurseurAutoClicLie({ lien }: { lien: LienAutoClic }) {
     </div>
     <p className="text-sm text-texte-doux">Sans effet tant que tu n'as pas acheté les Restes.</p>
   </section>;
-}
-
-export function ReglagesCombat({ autoAttaque, arret, basculer, regler, autoClic, basculerAutoClic, lienAutoClic }: {
-  autoAttaque: boolean;
-  lienAutoClic?: LienAutoClic;
-  arret: ReglagesArret;
-  basculer(): void;
-  regler(partiel: Partial<ReglagesArret>): void;
-  autoClic?: { possede: boolean; actif: boolean };
-  basculerAutoClic?(): void;
-}) {
-  const dialogue = useRef<HTMLDialogElement>(null);
-  const declencheur = useRef<HTMLButtonElement>(null);
-  const titre = useId();
-  const fermer = () => dialogue.current?.close();
-
-  return <div className="bandeau-action-groupe">
-    <BoutonAction data-raccourci="auto" icone={<AutoAttaque />} nom="Auto-attaque" actif={autoAttaque} onClick={basculer} />
-    {autoClic && basculerAutoClic && <BoutonAction icone={<AutoClic />} nom="Auto-clic" actif={autoClic.actif}
-      verrouille={!autoClic.possede} infobulle={!autoClic.possede ? "Nécessite l'objet Restes" : undefined}
-      onClick={basculerAutoClic} />}
-    <BoutonAction data-raccourci="arret" icone={<ArretAuto />} nom="Arrêt auto" actif={arret.actif}
-      onClick={() => regler({ actif: !arret.actif })} />
-    <BoutonAction data-tuto="reglage" data-raccourci="reglage" icone={<IconeReglagesArret />} nom="Réglages de l'arrêt"
-      onClick={event => { declencheur.current = event.currentTarget; dialogue.current?.showModal(); }} />
-    <dialog ref={dialogue} aria-labelledby={titre}
-      className="fiche-pokemon cadre w-full max-w-3xl bg-surface p-0 text-base text-texte"
-      onClose={() => declencheur.current?.focus()}
-      onCancel={event => { event.preventDefault(); fermer(); }}
-      onPointerDown={event => { if (event.target === event.currentTarget) fermer(); }}>
-      <ContenuArret id={titre} titre="Réglages de l'arrêt" arret={arret} regler={regler} lienAutoClic={lienAutoClic} fermer={fermer} />
-    </dialog>
-  </div>;
 }

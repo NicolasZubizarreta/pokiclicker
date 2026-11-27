@@ -16,13 +16,11 @@ import { couleursAvantage, libelleMultiplicateur, nature } from './avantage-type
 /** `renommer` : affiche le crayon (grand écran, là où le nom est visible) ; il ouvre la fiche avec le champ de surnom. */
 const stase = chargerObjets().find(objet => objet.id === PIERRE_STASE);
 
-export function CarteEquipe({ membre, renommer, retirerObjet, evolution, evoluer, animation, cible, ouvrirFiche }: {
+export function CarteEquipe({ membre, renommer, retirerObjet, evolution, evoluer, animation, ouvrirFiche }: {
   ouvrirFiche?(declencheur: HTMLButtonElement): void;
   membre: CaseEquipe;
   /** Retire l'objet porté (Pierre Stase) : l'icône de l'objet devient un bouton. */
   retirerObjet?(uid: string): void;
-  /** Un objet attend un Pokémon : la carte éligible clignote et se choisit d'un clic, les autres sont grisées. */
-  cible?: { valide: boolean; choisir(): void } | null;
   renommer?(uid: string, declencheur: HTMLButtonElement): void;
   evolution?: { vers: number; pierre: { id: string; nom: string; image: string | null } | null } | null;
   evoluer?(bouton: HTMLButtonElement): void;
@@ -34,7 +32,7 @@ export function CarteEquipe({ membre, renommer, retirerObjet, evolution, evoluer
   const niveau = oeuf ? libelleOeuf(oeuf) : membre ? `niveau ${membre.pokemon.niveau}` : '';
   const forme = membre && evolution ? { ...membre.pokemon, numero: evolution.vers, surnom: undefined } : null;
   return <div aria-label={membre ? oeuf ? `${nom}, ${niveau}` : `${nom}, ${niveau}, ${formaterDps(membre.dps)} DPS` : 'Case libre'}
-    className={`cadre relative isolate grid h-14 min-w-0 place-items-center overflow-hidden bg-surface lg:h-26 ${membre ? 'lg:grid-cols-[auto_minmax(0,1fr)] lg:pb-1 lg:pe-4' : ''} ${forme ? telephone ? 'pret-evoluer' : 'carte-evo cadre-alerte' : ''} ${cible ? cible.valide ? 'motion-safe:cible-valide' : 'grayscale opacity-50' : ''}`}>
+    className={`cadre relative isolate grid h-14 min-w-0 place-items-center overflow-hidden bg-surface lg:h-26 ${membre ? 'lg:grid-cols-[auto_minmax(0,1fr)] lg:pb-1 lg:pe-4' : ''} ${forme ? telephone ? 'pret-evoluer' : 'carte-evo cadre-alerte' : ''}`}>
     {membre ? <>
       {/* Petite carte (pas de nom) : l'icône d'œuf seule dans le coin, car le nom qui la porte n'est pas affiché. */}
       {membre.pokemon.marqueEclosion && !oeuf && <span className="absolute right-0 top-0 z-[1] lg:hidden"><RepereMarque /></span>}
@@ -75,9 +73,7 @@ export function CarteEquipe({ membre, renommer, retirerObjet, evolution, evoluer
         </span>
         <span className="carte-evo-nom text-sm">{nomAffiche(forme)}</span>
       </button>}
-      {ouvrirFiche && !cible && <button type="button" aria-label={`Ouvrir la fiche de ${nom}`} className="absolute inset-0 z-10 min-h-11 min-w-11" onClick={event => ouvrirFiche(event.currentTarget)} />}
-      {cible?.valide && <button type="button" aria-label={`Choisir ${nom}`} className="absolute inset-0 z-10 hover:bg-selection/30"
-        onClick={cible.choisir} />}
+      {ouvrirFiche && <button type="button" aria-label={`Ouvrir la fiche de ${nom}`} className="absolute inset-0 z-10 min-h-11 min-w-11" onClick={event => ouvrirFiche(event.currentTarget)} />}
     </> : <span>—</span>}
   </div>;
 }
