@@ -143,7 +143,32 @@ export const reglages: {
     pierreEternelle: number;
     calciumParBoost: number;
   };
-} = donnees as typeof reglages;
+} = Object.assign(donnees, {
+  sons: Object.assign(donnees.sons, {
+    // Le JSON élargit cette union littérale en string.
+    oscillateur: donnees.sons.oscillateur as ReglagesSons['oscillateur'],
+  }),
+  objetsActifs: Object.assign(donnees.objetsActifs, {
+    temporises: Object.assign(donnees.objetsActifs.temporises, {
+      xAttack: Object.assign(donnees.objetsActifs.temporises.xAttack, {
+        // Le JSON élargit le nom du chrono en string.
+        chrono: donnees.objetsActifs.temporises.xAttack.chrono as keyof DonneesRegion['chronos'],
+      }),
+      xSpecial: Object.assign(donnees.objetsActifs.temporises.xSpecial, {
+        // Le JSON élargit le nom du chrono en string.
+        chrono: donnees.objetsActifs.temporises.xSpecial.chrono as keyof DonneesRegion['chronos'],
+      }),
+      repel: Object.assign(donnees.objetsActifs.temporises.repel, {
+        // Le JSON élargit le nom du chrono en string.
+        chrono: donnees.objetsActifs.temporises.repel.chrono as keyof DonneesRegion['chronos'],
+      }),
+      superRepel: Object.assign(donnees.objetsActifs.temporises.superRepel, {
+        // Le JSON élargit le nom du chrono en string.
+        chrono: donnees.objetsActifs.temporises.superRepel.chrono as keyof DonneesRegion['chronos'],
+      }),
+    }),
+  }),
+});
 
 
 if (!Number.isSafeInteger(reglages.recompenses.bonheur.gainBaie) || reglages.recompenses.bonheur.gainBaie <= 0) {
