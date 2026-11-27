@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { chargerCasino, lireMise } from '../core/casino';
 import jeux from '../../data/casino-jeux.json';
 import type { ActionsCasino } from './store-casino';
-import { Illustration, MiseCasino, mouvementReduit, Pluie, piecesPourGain, usePluie, type Occuper, type Signaler } from './casino-interface';
+import { Illustration, MiseCasino, mouvementReduit, Pluie, piecesPourGain, usePluie, useTourDeJeu, type Occuper, type Signaler } from './casino-interface';
 
 const delaiGrattage = chargerCasino().animationJeux.grattage;
 const regle = jeux.gratter;
@@ -18,11 +18,10 @@ export function CarteAGratter({ actions, signaler, occuper, jetons, verdict }: P
   const [mise, changer] = useState('1');
   const [ticket, garder] = useState<Ticket | null>(null);
   const [gratte, grater] = useState<boolean[]>(() => Array(regle.cases).fill(false));
-  const delais = useRef<ReturnType<typeof setTimeout>[]>([]);
   const pluie = usePluie();
   const fini = ticket !== null && gratte.every(Boolean);
   const termine = useRef<Ticket | null>(null);
-  useEffect(() => () => delais.current.forEach(clearTimeout), []);
+  const { attendre, annuler } = useTourDeJeu();
   useEffect(() => {
     if (!ticket || !fini || termine.current === ticket) return;
     termine.current = ticket;
@@ -34,7 +33,7 @@ export function CarteAGratter({ actions, signaler, occuper, jetons, verdict }: P
     if (ticket && !fini) return;
     const resultat = actions.gratter(montant);
     if (!resultat.ok) { signaler(resultat.raison, 'alerte'); return; }
-    delais.current.forEach(clearTimeout); delais.current = [];
+    annuler();
     garder({ symboles: resultat.symboles, gain: resultat.gain, mise: montant, message: resultat.message, gagnant: resultat.combinaison?.symbole ?? null });
     grater(Array(regle.cases).fill(false));
     occuper(resultat.gain); signaler('Gratte les 6 cases.', 'info');
@@ -44,7 +43,7 @@ export function CarteAGratter({ actions, signaler, occuper, jetons, verdict }: P
     gratte.forEach((deja, i) => {
       if (deja) return;
       if (mouvementReduit()) decouvrir(i);
-      else delais.current.push(setTimeout(() => decouvrir(i), i * delaiGrattage));
+      else attendre(() => decouvrir(i), i * delaiGrattage);
     });
   }
   return <div className="cs-jeu">

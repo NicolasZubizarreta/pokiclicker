@@ -15,6 +15,30 @@ export type Signaler = (message: string, ton?: Ton) => void;
  */
 export type Occuper = (gainCache: number | null) => void;
 
+/** Ressources d'un tour : annuler ne révèle rien et ne libère pas le verrou. */
+export function useTourDeJeu() {
+  const actifRef = useRef(false);
+  const delais = useRef(new Set<ReturnType<typeof setTimeout>>());
+  const intervalles = useRef<ReturnType<typeof setInterval>[]>([]);
+  const animationsRef = useRef<Animation[]>([]);
+  const attendre = useCallback((suite: () => void, duree: number) => {
+    const delai = setTimeout(() => { delais.current.delete(delai); suite(); }, duree);
+    delais.current.add(delai);
+  }, []);
+  const repeter = useCallback((suite: () => void, duree: number) => {
+    const intervalle = setInterval(suite, duree);
+    intervalles.current.push(intervalle);
+    return intervalle;
+  }, []);
+  const annuler = useCallback(() => {
+    delais.current.forEach(clearTimeout); delais.current.clear();
+    intervalles.current.forEach(clearInterval); intervalles.current = [];
+    animationsRef.current.forEach(a => a.cancel()); animationsRef.current = [];
+  }, []);
+  useEffect(() => annuler, [annuler]);
+  return { actifRef, attendre, repeter, animationsRef, annuler };
+}
+
 export function Verdict({ message, ton }: { message: string; ton?: Ton }) {
   return <p role="status" className="cs-verdict" data-ton={ton}>{message}</p>;
 }

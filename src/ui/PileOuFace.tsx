@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { chargerCasino, lireMise, type Face } from '../core/casino';
 import type { ActionsCasino } from './store-casino';
-import { Illustration, MiseCasino, mouvementReduit, Pluie, piecesPourGain, usePluie, type Occuper, type Signaler } from './casino-interface';
+import { Illustration, MiseCasino, mouvementReduit, Pluie, piecesPourGain, usePluie, useTourDeJeu, type Occuper, type Signaler } from './casino-interface';
 
 const donnees = chargerCasino();
 const nomFace = (f: Face) => f === 'pile' ? 'Pile' : 'Face';
@@ -11,23 +11,21 @@ type Props = { actions: ActionsCasino; signaler: Signaler; occuper: Occuper; jet
 export function PileOuFace({ actions, signaler, occuper, jetons, verdict }: Props) {
   const [mise, changer] = useState('1'), [choix, choisir] = useState<Face>('face');
   const [face, afficher] = useState<Face>('face'), [tourne, tourner] = useState(false), [fin, fixer] = useState(0);
-  const delai = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const actif = useRef(false);
   const pluie = usePluie();
-  useEffect(() => () => clearTimeout(delai.current), []);
+  const { actifRef, attendre } = useTourDeJeu();
   function lancer() {
-    if (actif.current) return;
+    if (actifRef.current) return;
     const resultat = actions.jouerPileOuFace(lireMise(mise), choix);
     if (!resultat.ok) { signaler(resultat.raison, 'alerte'); return; }
     const terminer = () => {
-      afficher(resultat.resultat); tourner(false); actif.current = false; occuper(null);
+      afficher(resultat.resultat); tourner(false); actifRef.current = false; occuper(null);
       signaler(`${nomFace(resultat.resultat)}. ${resultat.message}`, resultat.gain > 0 ? 'gain' : 'perte');
       if (resultat.gain > 0) { actions.sonnerCasino(); pluie.lancer(piecesPourGain(resultat.gain, lireMise(mise))); }
     };
     if (mouvementReduit()) { terminer(); return; }
     fixer(1440 + (resultat.resultat === 'pile' ? 180 : 0));
-    actif.current = true; tourner(true); occuper(resultat.gain); signaler('La pièce tourne…', 'info');
-    delai.current = setTimeout(terminer, donnees.animation.piece);
+    actifRef.current = true; tourner(true); occuper(resultat.gain); signaler('La pièce tourne…', 'info');
+    attendre(terminer, donnees.animation.piece);
   }
   const depart = face === 'pile' ? 180 : 0;
   const style = { '--depart': `${depart}deg`, '--fin': `${fin}deg`, animationDuration: `${donnees.animation.piece}ms`,

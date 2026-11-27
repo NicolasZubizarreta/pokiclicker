@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { chargerCasino, lireMise } from '../core/casino';
 import { gainPlusOuMoins, multiplicateurPlusOuMoins, nomCarte, rangsGagnants, type ChoixPlusOuMoins } from '../core/jeux-casino';
 import type { ActionsCasino } from './store-casino';
-import { CarteJeu, MiseCasino, jetonsTexte, mouvementReduit, nombre, Pluie, piecesPourGain, rangAffiche, usePluie, type CouleurCarte, type Occuper, type Signaler } from './casino-interface';
+import { CarteJeu, MiseCasino, jetonsTexte, mouvementReduit, Pluie, piecesPourGain, rangAffiche, usePluie, useTourDeJeu, type CouleurCarte, type Occuper, type Signaler } from './casino-interface';
 
 const animation = chargerCasino().animationJeux;
 const COULEURS: CouleurCarte[] = ['S', 'H', 'D', 'C'];
@@ -15,16 +15,14 @@ type Props = { actions: ActionsCasino; carte: number | null; signaler: Signaler;
 export function PlusOuMoins({ actions, carte, signaler, occuper, jetons, verdict }: Props) {
   const [mise, changer] = useState('1');
   const [revele, reveler] = useState<{ avant: number; nouvelle: number; retournee: boolean } | null>(null);
-  const delais = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const actif = useRef(false);
   const pluie = usePluie();
   useEffect(() => { actions.carteVisiblePlusOuMoins(); }, [actions]);
-  useEffect(() => () => delais.current.forEach(clearTimeout), []);
+  const { actifRef, attendre } = useTourDeJeu();
   const visible = revele ? revele.avant : carte;
   const miseLue = /^\d+$/.test(mise.trim()) ? Number(mise) : 0;
   const [dernier, retenir] = useState<{ mise: number; choix: ChoixPlusOuMoins } | null>(null);
   function jouer(choix: ChoixPlusOuMoins, montant = lireMise(mise)) {
-    if (actif.current || visible === null) return;
+    if (actifRef.current || visible === null) return;
     const resultat = actions.jouerPlusOuMoins(montant, choix);
     if (!resultat.ok) { signaler(resultat.raison, 'alerte'); return; }
     retenir({ mise: montant, choix });
@@ -33,12 +31,10 @@ export function PlusOuMoins({ actions, carte, signaler, occuper, jetons, verdict
       if (resultat.gain > 0) { actions.sonnerCasino(); pluie.lancer(piecesPourGain(resultat.gain, lireMise(mise))); }
     };
     if (mouvementReduit()) { montrer(); return; }
-    actif.current = true; occuper(resultat.gain); signaler('La carte se retourne…', 'info');
+    actifRef.current = true; occuper(resultat.gain); signaler('La carte se retourne…', 'info');
     reveler({ avant: resultat.carteVisible, nouvelle: resultat.nouvelleCarte, retournee: false });
-    delais.current = [
-      setTimeout(() => { reveler(r => r && { ...r, retournee: true }); occuper(null); montrer(); }, animation.carteRetournee),
-      setTimeout(() => { reveler(null); actif.current = false; }, animation.carteRetournee + animation.revelation),
-    ];
+    attendre(() => { reveler(r => r && { ...r, retournee: true }); occuper(null); montrer(); }, animation.carteRetournee);
+    attendre(() => { reveler(null); actifRef.current = false; }, animation.carteRetournee + animation.revelation);
   }
   const bouton = (choix: ChoixPlusOuMoins, nom: string) => {
     const possible = visible !== null && rangsGagnants(visible, choix) > 0;

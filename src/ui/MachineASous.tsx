@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { chargerCasino, lireMise } from '../core/casino';
 import type { ActionsCasino } from './store-casino';
-import { Illustration, MiseCasino, mouvementReduit, Pluie, piecesPourGain, usePluie, type Occuper, type Signaler } from './casino-interface';
+import { Illustration, MiseCasino, mouvementReduit, Pluie, piecesPourGain, usePluie, useTourDeJeu, type Occuper, type Signaler } from './casino-interface';
 
 const donnees = chargerCasino();
 type Props = { actions: ActionsCasino; signaler: Signaler; occuper: Occuper; jetons: number; verdict: ReactNode };
@@ -13,13 +13,11 @@ export function MachineASous({ actions, signaler, occuper, jetons, verdict }: Pr
   const [tourne, tourner] = useState([false, false, false]);
   const [arret, arreter] = useState([false, false, false]);
   const [gagnant, gagner] = useState(false);
-  const nettoyage = useRef<() => void>(() => {});
-  const actif = useRef(false);
   const pluie = usePluie();
-  useEffect(() => () => nettoyage.current(), []);
+  const { actifRef, attendre, repeter, annuler } = useTourDeJeu();
   function lancer() {
-    if (actif.current) return;
-    nettoyage.current();
+    if (actifRef.current) return;
+    annuler();
     const resultat = actions.jouerMachine(lireMise(mise));
     if (!resultat.ok) { signaler(resultat.raison, 'alerte'); return; }
     const verdictFinal = () => {
@@ -30,19 +28,18 @@ export function MachineASous({ actions, signaler, occuper, jetons, verdict }: Pr
     gagner(false);
     arreter([false, false, false]);
     if (mouvementReduit()) { afficher([...resultat.symboles]); verdictFinal(); return; }
-    actif.current = true; occuper(resultat.gain); tourner([true, true, true]); signaler('Les rouleaux tournent…', 'info');
-    const intervalles = donnees.animation.rouleaux.map((_, i) => setInterval(() => {
+    actifRef.current = true; occuper(resultat.gain); tourner([true, true, true]); signaler('Les rouleaux tournent…', 'info');
+    const intervalles = donnees.animation.rouleaux.map((_, i) => repeter(() => {
       afficher(avant => avant.map((s, j) => j === i ? donnees.symboles[Math.floor(Math.random() * donnees.symboles.length)]!.id : s));
     }, donnees.animation.defilement));
-    const delais = donnees.animation.rouleaux.map((ms, i) => setTimeout(() => {
+    donnees.animation.rouleaux.forEach((ms, i) => attendre(() => {
       clearInterval(intervalles[i]);
       afficher(avant => avant.map((s, j) => j === i ? resultat.symboles[i]! : s));
       tourner(avant => avant.map((b, j) => j === i ? false : b));
       arreter(avant => avant.map((b, j) => j === i ? true : b));
-      delais.push(setTimeout(() => arreter(avant => avant.map((b, j) => j === i ? false : b)), donnees.animationJeux.rouleauxArret));
-      if (i === donnees.animation.rouleaux.length - 1) { actif.current = false; occuper(null); verdictFinal(); }
+      attendre(() => arreter(avant => avant.map((b, j) => j === i ? false : b)), donnees.animationJeux.rouleauxArret);
+      if (i === donnees.animation.rouleaux.length - 1) { actifRef.current = false; occuper(null); verdictFinal(); }
     }, ms));
-    nettoyage.current = () => { intervalles.forEach(clearInterval); delais.forEach(clearTimeout); };
   }
   const enCours = tourne.some(Boolean);
   return <div className="cs-jeu">
