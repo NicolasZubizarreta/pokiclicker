@@ -110,11 +110,11 @@ describe('lancer et stock', () => {
   const etat = { ennemi, attenteMs: 0, captureEnCours: false };
   it('autorise seulement un ennemi vivant et disponible avec une balle possédée', () => {
     expect(verifierLancer(etat, { pokeball: 1 }, 'pokeball')).toEqual({ ok: true });
-    expect(verifierLancer({ ...etat, ennemi: null }, {}, 'pokeball')).toEqual({ ok: false, raison: 'Aucun Pokémon à capturer.' });
-    expect(verifierLancer({ ...etat, attenteMs: 1 }, {}, 'pokeball')).toEqual({ ok: false, raison: 'Aucun Pokémon à capturer.' });
+    expect(verifierLancer({ ...etat, ennemi: null }, {}, 'pokeball')).toEqual({ ok: false, raison: 'Aucun Pokémon à capturer.', code: 'aucun-ennemi' });
+    expect(verifierLancer({ ...etat, attenteMs: 1 }, {}, 'pokeball')).toEqual({ ok: false, raison: 'Aucun Pokémon à capturer.', code: 'aucun-ennemi' });
     expect(verifierLancer({ ...etat, ennemi: { ...ennemi, pv: 0 } }, {}, 'pokeball').ok).toBe(false);
     expect(verifierLancer({ ...etat, ennemi: { ...ennemi, capture: 0 } }, { masterball: 1 }, 'masterball')).toEqual({ ok: false, raison: reglages.capture.raisonImpossible });
-    expect(verifierLancer({ ...etat, captureEnCours: true }, { pokeball: 1 }, 'pokeball')).toEqual({ ok: false, raison: 'Une capture est déjà en cours.' });
+    expect(verifierLancer({ ...etat, captureEnCours: true }, { pokeball: 1 }, 'pokeball')).toEqual({ ok: false, raison: 'Une capture est déjà en cours.', code: 'capture-en-cours' });
     expect(verifierLancer(etat, { superball: 1 }, 'pokeball')).toEqual({ ok: false, raison: "Tu n'as plus de Pokéball." });
     expect(verifierLancer(etat, {}, 'pokeball')).toEqual({ ok: false, raison: "Tu n'as aucune balle." });
     expect(verifierLancer(etat, { inconnue: 1 }, 'inconnue').ok).toBe(false);

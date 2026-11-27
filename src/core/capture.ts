@@ -34,12 +34,12 @@ export function chanceCapture(ennemi: EnnemiCapture, cle: string, actifs: readon
 export function verifierLancer(
   etat: { ennemi: Pick<EnnemiCapture, 'capture' | 'pv'> | null; attenteMs: number; captureEnCours: boolean },
   inventaire: Inventaire, cle: string,
-): ResultatCondition {
+): ResultatCondition & { code?: 'aucun-ennemi' | 'capture-en-cours' } {
   if (!etat.ennemi || etat.attenteMs > 0 || etat.ennemi.pv <= 0) {
-    return { ok: false, raison: 'Aucun Pokémon à capturer.' };
+    return { ok: false, raison: 'Aucun Pokémon à capturer.', code: 'aucun-ennemi' };
   }
   if (etat.ennemi.capture === 0) return { ok: false, raison: reglages.capture.raisonImpossible };
-  if (etat.captureEnCours) return { ok: false, raison: 'Une capture est déjà en cours.' };
+  if (etat.captureEnCours) return { ok: false, raison: 'Une capture est déjà en cours.', code: 'capture-en-cours' };
   const balles = reglages.capture.balles;
   if (!balles.some((balle) => (inventaire[balle.cle] ?? 0) > 0)) {
     return { ok: false, raison: messages.capture.aucuneBalle };

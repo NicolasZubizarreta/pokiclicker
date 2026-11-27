@@ -230,7 +230,7 @@ Doublons, découpage de store.ts, EcranCombat, CarteKanto, PagePC, serveur. Él�
 ### Critères d'acceptation
 - [x] `Q-core-01` `validerForme` existe en deux variantes divergentes (effort S)
 - [ ] `Q-core-02` Validateurs primitifs recopiés dans cinq modules (effort M) (fait pour évènements, scènes, tutoriels et objectifs via validation-donnees.ts ; sauvegarde-validation.ts reporté à la refonte de sauvegarde)
-- [x] `Q-core-03` Constantes de règles dupliquées entre code et données (effort M)
+- [ ] `Q-core-03` Constantes de règles dupliquées entre code et données (effort M) (fait : 151, niveau 100, starters et 10/9/5 de la Ligue lus à leur source ; restent en dur, faute de source dans data/, l'étape 5, les 6 combats et 4 counters de Chen, les 3 counters et 2 combats par dresseur de la Ligue ; test anti-nombres magiques non écrit)
 - [ ] `Q-core-04` Clés d'objets en dur dans le code (effort M)
 - [ ] `Q-core-05` Singleton `kanto` et `'kanto'` en dur : le cœur ne gère pas plusieurs régions (effort L)
 - [x] `Q-core-06` Le cœur « pur » dépend de Vite (`import.meta.glob`) (effort M)
@@ -246,7 +246,7 @@ Doublons, découpage de store.ts, EcranCombat, CarteKanto, PagePC, serveur. Él�
 - [ ] `Q-uib-01` `store.ts` : 1424 lignes, toutes les responsabilités dans un objet d'actions unique (effort L)
 - [ ] `Q-uib-02` Mémoïsation par `JSON.stringify`, ~12 sérialisations par tick (effort M)
 - [ ] `Q-uib-03` Ajouter un objet utilisable impose d'éditer une chaîne de ternaires (effort M)
-- [ ] `Q-uib-04` `store-capture.ts` décide par comparaison de textes d'erreur (effort S)
+- [x] `Q-uib-04` `store-capture.ts` décide par comparaison de textes d'erreur (effort S)
 - [ ] `Q-uib-05` Erreurs avalées en silence dans la synchro et le store (effort S)
 - [ ] `Q-uib-08` Mini-jeux du casino : même squelette dans quatre fichiers (effort M)
 - [ ] `Q-uib-09` `Pokedex.tsx` et `PokedexTelephone.tsx` dupliquent filtre et fiche (effort M)
@@ -268,7 +268,7 @@ Doublons, découpage de store.ts, EcranCombat, CarteKanto, PagePC, serveur. Él�
 - [ ] `Q-uia-10` `BarreLaterale` et `Navigation` dupliquées (effort M)
 - [ ] `Q-uia-11` `DetailBadge` en deux versions différentes (effort M)
 - [ ] `Q-uia-18` Singleton audio créé à l'import (effort M)
-- [ ] `Q-uib-16` Logique métier d'éclosion dans l'UI (effort M)
+- [x] `Q-uib-16` Logique métier d'éclosion dans l'UI (effort M)
 - [ ] Les vérifications du dépôt passent (tsc, eslint, vitest ciblé) et le diff est relu.
 
 ---
