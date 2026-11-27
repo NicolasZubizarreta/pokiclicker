@@ -6,13 +6,15 @@ import { ApercuBoss } from './ApercuBoss';
 
 // `etape` est null hors d'une zone de combat (labo, Bourg Palette) : la ligne ne garde alors que le titre et les boutons,
 // et « Suivant » nomme la zone où il mène. Sans destination, le bouton n'est pas affiché.
-type Props = { nom?: string; etape: number | null; etapes?: number; precedente: Destination | null; suivante: Destination | null; aller(zoneId: string): void };
+type Props = { nom?: string; etape: number | null; precedente: Destination | null; suivante: Destination | null; aller(zoneId: string): void };
 
 function Chevron() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>;
 }
 
-export function ZoneLigne({ nom, etape, etapes = reglages.combat.etapeBoss, precedente, suivante, aller }: Props) {
+export function ZoneLigne({ nom, etape, precedente, suivante, aller }: Props) {
+  // Compte de la progression dans la région : un combat d’événement ou le Défi de Chen garde ce total, même avec moins d’adversaires.
+  const etapes = reglages.combat.etapeBoss;
   const [raison, annoncer] = useState<string | null>(null);
   const minuterie = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(minuterie.current), []);

@@ -46,7 +46,7 @@ export function BandeauHaut({ combat = false, ouvrirRaccourcis }: { combat?: boo
     </dl>
     {combat && <BoutonSon />}
     </div>
-    {combat && telephone && <ZoneLigne etape={zone ? etape : null} etapes={zone?.etapes} precedente={precedente} suivante={suivante}
+    {combat && telephone && <ZoneLigne etape={zone ? etape : null} precedente={precedente} suivante={suivante}
       aller={zoneId => storeJeu.getState().allerVers(zoneId)} />}
   </header>;
 }
