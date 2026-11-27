@@ -3,6 +3,7 @@ import type { ResultatEquipe } from './equipe';
 import { noterObtention } from './dex';
 import { peutEvoluer, stade } from './evolution';
 import { reglages } from './reglages';
+import { PIERRE_STASE, JETON_SHINY } from './objets-utilisation';
 import type { DonneesRegion, PokemonPossede } from './sauvegarde-types';
 
 export type TypeObjetEquipe = 'bonbon' | 'calcium' | 'baie';
@@ -27,7 +28,7 @@ export function cibleValideStase(pokemon: PokemonPossede): boolean {
 
 export function poserStase(region: DonneesRegion, uid: string): ResultatEquipe & { message: string } {
   const pokemon = trouver(region, uid);
-  const stock = region.inventaire.everstone ?? 0;
+  const stock = region.inventaire[PIERRE_STASE] ?? 0;
   const raison = refusStase(pokemon) ?? (stock <= 0 ? 'Plus de Pierre Stase !'
     : pokemon && !cibleValideStase(pokemon) ? 'Pokémon incompatible !' : undefined);
   if (raison) return { ok: false, raison, message: raison };
@@ -35,7 +36,7 @@ export function poserStase(region: DonneesRegion, uid: string): ResultatEquipe &
     ok: true, message: messages.objets.pierreStaseEquipee,
     region: {
       ...region,
-      inventaire: { ...region.inventaire, everstone: stock - 1 },
+      inventaire: { ...region.inventaire, [PIERRE_STASE]: stock - 1 },
       ...modifier(region, uid, (p) => ({ ...p, pierreEternelle: true })),
     },
   };
@@ -49,7 +50,7 @@ export function retirerStase(region: DonneesRegion, uid: string): ResultatEquipe
     ok: true, message: messages.objets.retire,
     region: {
       ...region,
-      inventaire: { ...region.inventaire, everstone: (region.inventaire.everstone ?? 0) + 1 },
+      inventaire: { ...region.inventaire, [PIERRE_STASE]: (region.inventaire[PIERRE_STASE] ?? 0) + 1 },
       ...modifier(region, uid, (p) => ({ ...p, pierreEternelle: false })),
     },
   };
@@ -57,7 +58,7 @@ export function retirerStase(region: DonneesRegion, uid: string): ResultatEquipe
 
 export function utiliserJetonShiny(region: DonneesRegion, uid: string): ResultatEquipe & { message: string } {
   const pokemon = trouver(region, uid);
-  const stock = region.inventaire.shinyToken ?? 0;
+  const stock = region.inventaire[JETON_SHINY] ?? 0;
   const raison = !pokemon || pokemon.oeuf ? messages.pokemon.invalide : pokemon.shiny ? 'Déjà chromatique !'
     : stock <= 0 ? messages.objets.quantiteInvalide : undefined;
   if (raison) return { ok: false, raison, message: raison };
@@ -65,7 +66,7 @@ export function utiliserJetonShiny(region: DonneesRegion, uid: string): Resultat
     ok: true, message: 'Chromatique !',
     region: noterObtention({
       ...region,
-      inventaire: { ...region.inventaire, shinyToken: stock - 1 },
+      inventaire: { ...region.inventaire, [JETON_SHINY]: stock - 1 },
       ...modifier(region, uid, (p) => ({ ...p, shiny: true })),
     }, pokemon!.numero, { shiny: !pokemon!.oeuf, eclos: !pokemon!.oeuf && pokemon!.marqueEclosion }),
   };
@@ -101,7 +102,7 @@ export function utiliserSurPokemon(
   }
   return {
     ok: true,
-    message: type === 'bonbon' ? `+${n} ${n >= 2 ? 'niveaux' : 'niveau'} !` : type === 'calcium' ? `+${2 * n} % DPS permanent`
+    message: type === 'bonbon' ? `+${n} ${n >= 2 ? 'niveaux' : 'niveau'} !` : type === 'calcium' ? `+${Number((reglages.degats.calciumParBoost * 100 * n).toFixed(10))} % DPS permanent`
       : `+${reglages.recompenses.bonheur.gainBaie * n} de bonheur`,
     region: {
       ...region,

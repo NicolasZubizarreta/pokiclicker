@@ -4,6 +4,7 @@ import { useStore } from 'zustand';
 import { chargerPokemon } from '../core/pokemon';
 import { cibleValidePierre } from '../core/evolution';
 import { cibleValideStase, quantiteMax } from '../core/objets-equipe';
+import { repetable } from '../core/objets-utilisation';
 import { reglages } from '../core/reglages';
 import type { PokemonPossede } from '../core/sauvegarde-types';
 import { evolutionProposee } from './evolution-proposee';
@@ -281,15 +282,9 @@ function Equipe({ store }: { store: StoreJeu }) {
   };
   const appliquer = (uid: string) => {
     if (!objet) return;
-    const etat = store.getState();
-    const message = objet.type === 'stase' ? etat.poserStase(uid)
-      : objet.type === 'pierre' ? etat.utiliserPierre(uid, objet.cle)
-        : objet.type === 'jeton' ? etat.utiliserJeton(uid) : etat.utiliserObjet(objet.type, uid, 1);
+    const { message, reste } = store.getState().appliquerObjet(objet, uid);
     signaler(message ?? `${objet.nom} utilisé.`);
-    const repetable = objet.type === 'bonbon' || objet.type === 'calcium' || objet.type === 'baie';
-    // Le stock se relit après l'action : `etat` date d'avant l'utilisation.
-    const reste = store.getState().sac.entrees.find(entree => entree.id === objet.cle)?.quantite ?? 0;
-    if (message || !repetable || reste <= 0) choisirObjet(null);
+    if (message || !repetable(objet.type) || reste <= 0) choisirObjet(null);
   };
   return <section aria-label="Ton équipe" className="min-w-0 lg:col-start-4 lg:row-start-1 lg:row-end-4">
     {/* Téléphone : le titre « Ton équipe » et les DPS (déjà dans le bandeau du haut) ne s'affichent que pour choisir un Pokémon ou signaler un résultat. */}

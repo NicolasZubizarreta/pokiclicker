@@ -27,6 +27,7 @@ import donneesPantheon from '../../data/pantheon.json';
 import { clicsAutomatiques } from '../core/clics';
 import { acheterObjetTenu, cleStock, donnerObjetTenu, OBJETS_TENUS, retirerObjetTenu } from '../core/objets-tenus';
 import { type TypeObjetEquipe, utiliserSurPokemon, poserStase, retirerStase, utiliserJetonShiny } from '../core/objets-equipe';
+import { cleInventaire, POKE_POUPEE, type ModeUtilisation } from '../core/objets-utilisation';
 import { clesActives, utiliserTemporise, refusPoupee, utiliserPoupee, declencherRecharge } from '../core/objets-actifs';
 import { evoluer as evoluerEquipe, evoluerParPierre, evolutionDisponible, evolutionParPierre } from '../core/evolution';
 import { appliquerCapture, chanceCapture, retirerBalle } from '../core/capture';
@@ -137,6 +138,7 @@ export type AffichageJeu = ActionsCasino & ActionsSafari & {
   boutique: AffichageBoutique; centre: AffichageBoutique; sac: AffichageSac; autoClic: { possede: boolean; actif: boolean };
   acheter(id: string, quantite: number): string | null;
   utiliserObjet(type: TypeObjetEquipe, uid: string, n: number): string | null;
+  appliquerObjet(objet: { type: Exclude<ModeUtilisation, 'direct'>; cle: string }, uid: string, n?: number): { message: string | null; reste: number };
   evoluer(uid: string): string | null;
   utiliserPierre(uid: string, pierre: string): string | null;
   evolution: EvolutionAffichee | null;
@@ -1208,17 +1210,17 @@ export function creerStoreJeu({ horloge, stockage, alea, genererId, evenements =
     effets: [], fauchage: { possede: false, disponible: false, raison: 'Nécessite la CT Fauchage.', rechargeS: 0, actif: false }, radar: false,
     utiliserObjetActif(id) {
       if (!initialise) return 'La partie n’est pas démarrée.';
-      if (id === 'pokeDoll') {
+      if (id === POKE_POUPEE) {
         if (!coeur) return 'Aucun boss ici.';
         const raison = refusPoupee(region, coeur.zoneId);
         if (raison) return raison;
       }
-      const resultat = id === 'pokeDoll' ? utiliserPoupee(region, coeur!.zoneId)
+      const resultat = id === POKE_POUPEE ? utiliserPoupee(region, coeur!.zoneId)
         : utiliserTemporise(region, id);
       if (!resultat.ok) return resultat.raison;
       region = resultat.region;
       actualiserActifs();
-      if (id === 'pokeDoll' && coeur) {
+      if (id === POKE_POUPEE && coeur) {
         coeur = invoquerBoss(coeur);
         region = { ...region, etape: reglages.combat.etapeBoss };
         traiter();
@@ -1281,9 +1283,17 @@ export function creerStoreJeu({ horloge, stockage, alea, genererId, evenements =
       signaler(); afficher();
       return null;
     },
+    appliquerObjet(objet, uid, n = 1): { message: string | null; reste: number } {
+      const etat = store.getState();
+      const message = objet.type === 'stase' ? etat.poserStase(uid)
+        : objet.type === 'pierre' ? etat.utiliserPierre(uid, objet.cle)
+          : objet.type === 'jeton' ? etat.utiliserJeton(uid) : etat.utiliserObjet(objet.type, uid, n);
+      const reste = store.getState().sac.entrees.find(entree => entree.id === objet.cle)?.quantite ?? 0;
+      return { message, reste };
+    },
     utiliserObjet(type, uid, n) {
       return modifierEquipe(region => {
-        const resultat = utiliserSurPokemon(region, type, type === 'baie' ? 'pomegBerry' : type, uid, n);
+        const resultat = utiliserSurPokemon(region, type, cleInventaire(type), uid, n);
         if (resultat.ok) { annonce = resultat.message; finAnnonceMs = tempsJeuMs + reglages.interface.annonceMs; }
         return resultat;
       }, undefined, false, type === 'bonbon' ? 'up' : undefined);

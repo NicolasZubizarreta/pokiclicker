@@ -12,8 +12,10 @@ import { storeJeu } from './store';
 
 vi.mock('./store', async original => {
   const module = await original<typeof import('./store')>();
-  const { createStore } = await import('zustand/vanilla');
-  return { ...module, storeJeu: createStore(() => module.storeJeu.getState()) };
+  const { creerHorlogeSimulee } = await import('../core/clock');
+  const { creerStockageMemoire } = await import('../core/sauvegarde');
+  return { ...module, storeJeu: module.creerStoreJeu({ horloge: creerHorlogeSimulee(1000),
+    stockage: creerStockageMemoire(), alea: () => 0.5, genererId: () => 'test' }) };
 });
 
 const pokemon: PokemonPossede = { uid: 'equipe', numero: 1, niveau: 16, xp: 30,

@@ -1,14 +1,11 @@
-import type { TypeObjetEquipe } from '../core/objets-equipe';
+import { modeUtilisation, type ModeUtilisation } from '../core/objets-utilisation';
 import { stable } from './stable';
 import { accesCentre, accesSac, accesShop, chargerObjets, contenuSac, objetsDuCentre, objetsDuShop, prixObjet } from '../core/boutique';
 import { kanto } from '../core/regions';
 import { reglages } from '../core/reglages';
 import { etatMondeDe } from '../core/sauvegarde';
 import type { DonneesRegion } from '../core/sauvegarde';
-import { chargerEvolutions } from '../core/evolution';
 import { chargerObjetsRecompense } from '../core/progression';
-
-const pierresEvolution = new Set(chargerEvolutions().pierre.map(ligne => ligne.pierre));
 
 type Acces = { ouvert: boolean; raison: string | null };
 type Description = { id: string; nom: string; description: string; image: string | null;
@@ -17,11 +14,10 @@ export type AffichageBoutique = { acces: Acces; objets: (Description & {
   prix: number; prixBase?: number; inflationParBadge?: number; stock: number; possede: boolean; unique: boolean; abordable: boolean;
 })[] };
 export type AffichageSac = { acces: Acces; entrees: (Description & {
-  quantite: number; actif: boolean; utilisable: TypeObjetEquipe | 'pierre' | 'stase' | 'jeton' | 'direct' | null;
+  quantite: number; actif: boolean; utilisable: ModeUtilisation | null;
 })[] };
 
 const objets = chargerObjets();
-const direct = [...Object.keys(reglages.objetsActifs.temporises), 'pokeDoll'];
 
 export function afficherBoutique(region: DonneesRegion, precedent: AffichageBoutique | null): AffichageBoutique {
   const etat = etatMondeDe(region);
@@ -59,10 +55,7 @@ export function afficherSac(region: DonneesRegion, precedent: AffichageSac | nul
       id: objet.id, nom: objet.nom, description: objet.description, image: objet.image, categorie: objet.categorie,
       quantite: objet.inventaire ? region.inventaire[objet.inventaire] ?? 0 : 1,
       actif: region.ameliorations.includes(objet.id),
-      utilisable: objet.inventaire === 'bonbon' || objet.inventaire === 'calcium' ? objet.inventaire
-        : objet.inventaire === 'pomegBerry' ? 'baie' : objet.inventaire === 'everstone' ? 'stase' : objet.inventaire === 'shinyToken' ? 'jeton'
-        : direct.includes(objet.inventaire ?? '') ? 'direct'
-        : pierresEvolution.has(objet.inventaire ?? '') ? 'pierre' : null,
+      utilisable: modeUtilisation(objet.inventaire ?? ''),
     })) };
   return stable(sac, precedent);
 }

@@ -6,6 +6,7 @@ import { creerStockageLocal } from './stockage-local';
 import type { PokemonPossede } from '../core/sauvegarde';
 import { calculerMaxXp } from '../core/recompenses';
 import { cibleValide, cibleValideStase, quantiteMax } from '../core/objets-equipe';
+import { repetable } from '../core/objets-utilisation';
 import { cibleValidePierre } from '../core/evolution';
 import { ConfirmationObjet } from './ConfirmationObjet';
 import { SelecteurQuantite } from './SelecteurQuantite';
@@ -137,10 +138,10 @@ export function PagePC({ retour, libelleRetour }: { retour?(): void; libelleReto
 
   // --- Objets du Sac sur un Pokémon, de l'équipe ou du PC. La fenêtre d'utilisation s'affiche dans la zone équipe. ---
   const stock = mode ? sac.entrees.find(entree => entree.id === mode.cle)?.quantite ?? 0 : 0;
-  const objetAQuantite = mode?.type === 'bonbon' || mode?.type === 'calcium' || mode?.type === 'baie';
+  const objetAQuantite = mode ? repetable(mode.type) : false;
   function etatObjet(pokemon: PokemonPossede) {
     if (!mode) return { valide: false, maximum: 0 };
-    const maximum = mode.type === 'bonbon' || mode.type === 'calcium' || mode.type === 'baie' ? quantiteMax(mode.type, pokemon, stock) : 0;
+    const maximum = repetable(mode.type) ? quantiteMax(mode.type, pokemon, stock) : 0;
     const valide = mode.type === 'pierre' ? cibleValidePierre(pokemon, mode.cle)
       : mode.type === 'stase' ? cibleValideStase(pokemon) : mode.type === 'jeton' ? true
         : cibleValide(mode.type, pokemon) && maximum > 0;
@@ -175,7 +176,7 @@ export function PagePC({ retour, libelleRetour }: { retour?(): void; libelleReto
     const { valide } = etatObjet(pokemon);
     notifier(null);
     if (mode.type === 'stase') {
-      const message = storeJeu.getState().poserStase(pokemon.uid);
+      const { message } = storeJeu.getState().appliquerObjet(mode, pokemon.uid);
       if (!message) terminerApplication(pokemon.uid);
       else { cibler(null); notifier(message); }
       return;
@@ -204,13 +205,12 @@ export function PagePC({ retour, libelleRetour }: { retour?(): void; libelleReto
     const uid = cibleObjet.uid;
     if (mode.type === 'pierre' || mode.type === 'jeton') return <ConfirmationObjet objet={mode.nom} nom={nom} annuler={abandonnerObjet}
       valider={() => {
-        const message = mode.type === 'pierre' ? storeJeu.getState().utiliserPierre(uid, mode.cle) : storeJeu.getState().utiliserJeton(uid);
+        const { message } = storeJeu.getState().appliquerObjet(mode, uid);
         if (message) notifier(message); else terminerApplication(uid);
       }} />;
-    const type = mode.type;
     return <SelecteurQuantite titre={`Utiliser ${mode.nom} sur ${nom}`} valeur={Math.min(quantite, maximum)} max={maximum}
       changer={changerQuantite} annuler={abandonnerObjet} valider={() => {
-        const message = storeJeu.getState().utiliserObjet(type, uid, Math.min(quantite, maximum));
+        const { message } = storeJeu.getState().appliquerObjet(mode, uid, Math.min(quantite, maximum));
         if (message) notifier(message); else terminerApplication(uid);
       }} />;
   }

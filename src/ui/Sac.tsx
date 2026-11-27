@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useStore } from 'zustand';
 import { chargerObjetsCles } from '../core/evenements';
+import { empilable as objetEmpilable } from '../core/objets-utilisation';
 import { FiltreCategories } from './FiltreCategories';
 import { Diplome } from './Diplome';
 import { plafondQuantite } from '../core/quantite';
@@ -36,7 +37,7 @@ export function Sac({ sac, utiliser, annoncer: annoncerObjet }: {
   const actifs = categorie === 'tout' ? visibles.filter(entree => entree.actif && entree.quantite > 0) : [];
   const autres = visibles.filter(entree => !actifs.includes(entree));
   const ligne = (entree: AffichageSac['entrees'][number]) => {
-    const empilable = entree.utilisable === 'direct' && entree.id !== 'pokeDoll';
+    const empilable = objetEmpilable(entree.utilisable, entree.id);
     const deplie = empilable && ouvert === entree.id && entree.quantite > 0;
     return <li key={entree.id} className={deplie ? 'col-span-2 min-w-0' : 'min-w-0'}>
       <button type="button" aria-label={`${entree.nom} ×${entree.quantite}`} title={entree.description}

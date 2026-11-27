@@ -1,6 +1,7 @@
 import messages from '../../data/messages.json';
 import type { ResultatEquipe } from './equipe';
 import { reglages } from './reglages';
+import { POKE_POUPEE } from './objets-utilisation';
 import type { DonneesRegion } from './sauvegarde-types';
 import { estZoneDeLigue } from './ligue';
 
@@ -39,7 +40,7 @@ export function utiliserTemporise(region: DonneesRegion, id: string): ResultatOb
 
 export function refusPoupee(region: DonneesRegion, zoneId: string): string | undefined {
   if (estZoneDeLigue(zoneId) || !region.bossVaincus.includes(zoneId)) return 'Boss non vaincu !';
-  if ((region.inventaire.pokeDoll ?? 0) <= 0) return messages.objets.quantiteInvalide;
+  if ((region.inventaire[POKE_POUPEE] ?? 0) <= 0) return messages.objets.quantiteInvalide;
 }
 
 export function utiliserPoupee(region: DonneesRegion, zoneId: string): ResultatObjet {
@@ -47,7 +48,7 @@ export function utiliserPoupee(region: DonneesRegion, zoneId: string): ResultatO
   if (raison) return { ok: false, raison };
   return {
     ok: true, message: 'Boss invoqué !',
-    region: { ...region, inventaire: { ...region.inventaire, pokeDoll: (region.inventaire.pokeDoll ?? 0) - 1 } },
+    region: { ...region, inventaire: { ...region.inventaire, [POKE_POUPEE]: (region.inventaire[POKE_POUPEE] ?? 0) - 1 } },
   };
 }
 

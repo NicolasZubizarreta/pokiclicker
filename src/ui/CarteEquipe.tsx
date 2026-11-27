@@ -1,4 +1,5 @@
 import { chargerObjets } from '../core/boutique';
+import { PIERRE_STASE } from '../core/objets-utilisation';
 import { BarreXp } from './BarreXp';
 import { BoutonRenommer } from './BoutonRenommer';
 import { Image } from './Image';
@@ -13,7 +14,7 @@ import { useTelephone } from './useTelephone';
 import { couleursAvantage, libelleMultiplicateur, nature } from './avantage-type';
 
 /** `renommer` : affiche le crayon (grand écran, là où le nom est visible) ; il ouvre la fiche avec le champ de surnom. */
-const stase = chargerObjets().find(objet => objet.id === 'everstone');
+const stase = chargerObjets().find(objet => objet.id === PIERRE_STASE);
 
 export function CarteEquipe({ membre, renommer, retirerObjet, evolution, evoluer, animation, cible, ouvrirFiche }: {
   ouvrirFiche?(declencheur: HTMLButtonElement): void;
