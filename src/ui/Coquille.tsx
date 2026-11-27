@@ -34,6 +34,7 @@ import { storeSac, terminerChoix } from './sacContexte';
 import { Pantheon } from './Pantheon';
 import { musique } from './musique';
 import { sceneMusicale } from '../core/musiques';
+import { routeRonflex } from '../core/evenements-kanto';
 import { registreSucces } from '../core/succes';
 import { EcranMonCompte } from './compte/EcranMonCompte';
 import { boutiqueJeu } from './skins';
@@ -104,8 +105,8 @@ export function Coquille({ region = 'kanto', theme = 'dark', quandMenuPrincipal,
   const lieuId = useStore(storeJeu, etat => etat.lieu?.id);
   const ancienLieu = useRef(lieuId);
   useEffect(() => {
-    if ((ancienLieu.current === 'kanto.route-de-ronflex' && lieuId !== ancienLieu.current)
-      || (lieuId === 'kanto.route-de-ronflex' && evenement?.type === 'combat')) {
+    if ((ancienLieu.current === routeRonflex && lieuId !== ancienLieu.current)
+      || (lieuId === routeRonflex && evenement?.type === 'combat')) {
       document.getElementById('contenu')?.focus();
     }
     ancienLieu.current = lieuId;

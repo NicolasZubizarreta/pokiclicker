@@ -20,6 +20,7 @@
     {
       "id": "kanto.route-1",
       "nom": "Route 1",
+      "sousTitre": "Jadielle",
       "decor": "kanto/route-1.webp",
       "niveaux": [
         2,

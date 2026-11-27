@@ -19,6 +19,7 @@ export type ZoneSansCombat = {
 export type Zone = {
   id: string;
   nom: string;
+  sousTitre?: string;
   sansCombat?: false;
   type?: 'arene' | 'ligue';
   decor: string;
