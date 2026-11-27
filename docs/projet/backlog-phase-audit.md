@@ -236,7 +236,7 @@ Doublons, découpage de store.ts, EcranCombat, CarteKanto, PagePC, serveur. Él�
 - [x] `Q-core-06` Le cœur « pur » dépend de Vite (`import.meta.glob`) (effort M)
 - [x] `Q-core-07` Réglages : validation partielle et cast direct (effort L)
 - [x] `Q-core-08` Protocole de clés d'effets implicite (`badge:x`, `jalon:n`, `objet:y`) (effort M)
-- [ ] `Q-uia-01` Motif de dialogue modal copié dans ~14 composants (effort M)
+- [ ] `Q-uia-01` Motif de dialogue modal copié dans ~14 composants (effort M) (useDialogueModal partagé par les fenêtres au motif identique (arrêt auto, aperçu de boss, crédits, détail de badge, diplôme, éclosion, évolution, objectif permanent, fiche du Pokédex) ; carte, dialogue de scène, radar, raccourcis, sac, fiche Pokémon, obtention de badge, mannequin, PC, pension, Panthéon et scène de fin ouvrent ou ferment autrement et gardent leur code ; compte/* hors lot)
 - [x] `Q-uia-03` `EcranCombat.tsx` géant (effort L)
 - [ ] `Q-uia-04` `PartieConnectee` : ≈ 250 lignes, 12 états (effort L)
 - [x] `Q-uia-05` Logique métier dans l'UI : `appliquer` un objet (effort M)
@@ -248,12 +248,12 @@ Doublons, découpage de store.ts, EcranCombat, CarteKanto, PagePC, serveur. Él�
 - [x] `Q-uib-03` Ajouter un objet utilisable impose d'éditer une chaîne de ternaires (effort M)
 - [x] `Q-uib-04` `store-capture.ts` décide par comparaison de textes d'erreur (effort S)
 - [ ] `Q-uib-05` Erreurs avalées en silence dans la synchro et le store (effort S)
-- [ ] `Q-uib-08` Mini-jeux du casino : même squelette dans quatre fichiers (effort M)
-- [ ] `Q-uib-09` `Pokedex.tsx` et `PokedexTelephone.tsx` dupliquent filtre et fiche (effort M)
+- [x] `Q-uib-08` Mini-jeux du casino : même squelette dans quatre fichiers (effort M)
+- [x] `Q-uib-09` `Pokedex.tsx` et `PokedexTelephone.tsx` dupliquent filtre et fiche (effort M)
 - [ ] `Q-uib-10` Deux arbres de rendu pilotés par JavaScript (`useTelephone`) au lieu du CSS (effort L)
 - [x] `Q-uib-11` `PagePC.tsx` : composant de 419 lignes, ~20 `useState`, fonctions imbriquées, `pokemon` masqué (effort L)
 - [ ] `Q-uib-12` PC : sélection en lot en O(n²) et grille non virtualisée (effort M) (sélection en lot passée sur un Set ; grille non virtualisée, hors périmètre du lot)
-- [ ] `Q-uib-13` Constantes de jeu écrites en dur dans l'UI (effort S)
+- [x] `Q-uib-13` Constantes de jeu écrites en dur dans l'UI (effort S)
 - [ ] `Q-core-09` Un objet, deux identifiants (`candy` / `bonbon`) (effort S)
 - [ ] `Q-core-10` `casino.ts` mélange validation, boutique, jetons, machine, pile ou face et ré-exports ; le reste est dans `jeux-casino.ts` (effort M) (Alea, debiter et les types définis une seule fois ; dossier casino/ non créé)
 - [ ] `Q-core-13` Fonctions longues dans le cœur (effort M) (chargerObjectifs découpé ; autres fonctions longues non touchées)
@@ -265,11 +265,11 @@ Doublons, découpage de store.ts, EcranCombat, CarteKanto, PagePC, serveur. Él�
 - [ ] `Q-core-23` Textes du jeu en dur dans le cœur, dont certains dupliqués (effort M) (les messages écrits en double sont dans data/messages.json ; messages uniques, statistiques et sauvegarde non touchés)
 - [ ] `Q-core-24` Descriptions de bonus dupliquées en texte libre (effort M) (un test vérifie la concordance textes/multiplicateurs ; textes toujours écrits à la main ; écart connu : jalon 50 annonce « Apparition +20% » alors que le délai est multiplié par 0,9, soit +11 % de vitesse, donnée non corrigée)
 - [ ] `Q-core-35` Aucune évolutivité pour un type de combat ou une région supplémentaire (effort L)
-- [ ] `Q-uia-10` `BarreLaterale` et `Navigation` dupliquées (effort M)
-- [ ] `Q-uia-11` `DetailBadge` en deux versions différentes (effort M)
+- [x] `Q-uia-10` `BarreLaterale` et `Navigation` dupliquées (effort M)
+- [x] `Q-uia-11` `DetailBadge` en deux versions différentes (effort M)
 - [ ] `Q-uia-18` Singleton audio créé à l'import (effort M)
 - [x] `Q-uib-16` Logique métier d'éclosion dans l'UI (effort M)
-- [ ] Les vérifications du dépôt passent (tsc, eslint, vitest ciblé) et le diff est relu.
+- [x] Les vérifications du dépôt passent (tsc, eslint, vitest ciblé) et le diff est relu.
 
 ---
 
