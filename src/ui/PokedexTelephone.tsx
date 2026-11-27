@@ -14,10 +14,9 @@ import { Image } from './Image';
 import { cheminSprite } from './precharger';
 import './FichePokemon.css';
 import { ZonesEspeceFiche } from './ZonesEspeceFiche';
-import { BoutonsDex, FiltreDex, TagsDex, etatDansDex, libelleCaseDex, useListesDex, type CleDex } from './SelecteurDex';
+import { BoutonsDex, FiltreDex, TagsDex, donneesCaseDex, libelleCaseDex, useFiltreDex, useFicheDex } from './SelecteurDex';
 
 const catalogue = chargerPokemon();
-const normaliser = (texte: string) => texte.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').trim();
 
 export function PokedexTelephone({ retour, ouvrirDiplome }: { retour(): void; ouvrirDiplome?: () => void }) {
   const pokedex = useStore(storeJeu, e => e.pokedex);
@@ -25,21 +24,8 @@ export function PokedexTelephone({ retour, ouvrirDiplome }: { retour(): void; ou
   const { prochain, paliers } = useStore(storeJeu, e => e.progression);
   const { captures, nombre, total } = pokedexDeKanto(pokedex, catalogue);
   const [selection, choisir] = useState<number | null>(null);
-  const [saisie, saisir] = useState('');
-  const [filtre, filtrer] = useState('tous');
-  const [dex, choisirDex] = useState<CleDex>('pokedex');
-  const listes = useListesDex();
-  const obtenus = listes[dex].captures;
+  const { saisie, saisir, filtre, filtrer, dex, choisirDex, listes, recherche, numeros } = useFiltreDex(total, captures, vus);
   const rechercheId = useId();
-  const recherche = normaliser(saisie);
-  const numeroRecherche = /^(?:#|n°|n)?\s*(\d+)$/.exec(recherche);
-  const numeros = Array.from({ length: total }, (_, i) => i + 1).filter(numero => {
-    const capture = obtenus.has(numero);
-    if (filtre === 'obtenus' && !capture || filtre === 'manquants' && capture) return false;
-    if (!recherche) return true;
-    return numeroRecherche ? numero === Number(numeroRecherche[1])
-      : etatPokedex(numero, captures, vus) !== 'inconnu' && normaliser(catalogue.parNumero(numero).nom).includes(recherche);
-  });
   const progres = { '--progres': `${nombre / total * 100}%` } as CSSProperties;
 
   return <section className="mx-auto max-w-screen-xl space-y-4 text-base">
@@ -49,7 +35,7 @@ export function PokedexTelephone({ retour, ouvrirDiplome }: { retour(): void; ou
       <h1 tabIndex={-1} className="font-titre text-2xl font-semibold">Pokédex</h1>
     </header>
     <LigneesDex pokedex={pokedex} />
-    <BoutonsDex listes={listes} dex={dex} choisir={cle => { choisirDex(cle); filtrer('tous'); }} />
+    <BoutonsDex listes={listes} dex={dex} choisir={choisirDex} />
     <section aria-label="Progression" className="cadre grid gap-2 bg-surface p-4">
       <p className="font-titre text-3xl font-bold text-region-accent">{nombre} / {total}</p>
       <p className="text-texte-doux">espèces capturées</p>
@@ -92,11 +78,7 @@ export function PokedexTelephone({ retour, ouvrirDiplome }: { retour(): void; ou
     </div>}
     <div className="grid auto-rows-fr grid-cols-3 gap-2">
       {numeros.map(numero => {
-        const etat = etatDansDex(numero, obtenus, captures, vus);
-        const shiny = dex === 'pokedex' && listes.shiny.captures.has(numero);
-        const eclos = dex === 'pokedex' && listes.oeuf.captures.has(numero);
-        const capture = etat === 'capture';
-        const nom = etat !== 'inconnu' ? catalogue.parNumero(numero).nom : '???';
+        const { etat, shiny, eclos, capture, nom } = donneesCaseDex(numero, dex, listes, captures, vus);
         return <button key={numero} type="button" onClick={() => choisir(numero)}
           aria-label={libelleCaseDex(nom, numero, etat, dex, shiny, eclos)}
           className={`cadre relative flex h-40 min-h-11 min-w-0 flex-col items-center overflow-hidden p-2 text-center ${capture ? 'bg-surface' : 'bg-surface-2'}`}>
@@ -114,13 +96,9 @@ export function PokedexTelephone({ retour, ouvrirDiplome }: { retour(): void; ou
 }
 
 function DetailEspece({ numero, etat, fermer }: { numero: number; etat: ReturnType<typeof etatPokedex>; fermer(): void }) {
-  const capture = etat === 'capture';
-  const equipe = useStore(storeJeu, e => e.equipe);
-  const pc = useStore(storeJeu, e => e.pc);
+  const { capture, espece, nom, silhouette, emplacement } = useFicheDex(numero, etat);
   const dialogue = useRef<HTMLDialogElement>(null);
   const titre = useId();
-  const espece = catalogue.parNumero(numero);
-  const nom = etat !== 'inconnu' ? espece.nom : '???';
   useEffect(() => {
     const origine = document.activeElement;
     const fenetre = dialogue.current!;
@@ -144,7 +122,7 @@ function DetailEspece({ numero, etat, fermer }: { numero: number; etat: ReturnTy
     <div className="fiche-contenu grid min-w-0 gap-2 px-4 pb-4">
       <div className="mx-auto grid size-32 max-w-full place-items-center overflow-hidden">
         <Image src={cheminSprite(numero)} genre="sprite" alt={etat !== 'inconnu' ? nom : 'Pokémon inconnu'}
-          className={`size-32 max-h-full max-w-full ${capture ? '' : etat === 'vu' ? 'grayscale opacity-60' : 'brightness-0 opacity-50'}`} />
+          className={`size-32 max-h-full max-w-full ${silhouette}`} />
       </div>
       {etat !== 'inconnu' && <ZonesEspeceFiche numero={numero} />}
       {capture ? <>
@@ -156,8 +134,7 @@ function DetailEspece({ numero, etat, fermer }: { numero: number; etat: ReturnTy
           </span>)}
           <span className="cadre bg-surface-2 px-2 h-7 inline-flex items-center gap-1"><PastilleCapture />Déjà capturé</span>
         </div>
-        <p className="text-center text-texte-doux">{equipe.some(caseEquipe => caseEquipe?.pokemon.numero === numero)
-          ? 'Dans ton équipe' : pc.some(pokemon => pokemon.numero === numero) ? 'Rangé dans ton PC' : 'Enregistré au Pokédex'}</p>
+        <p className="text-center text-texte-doux">{emplacement}</p>
         <dl aria-label="Dégâts de base" className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-1">
           <dt className="text-texte-doux">Dégâts de base</dt>
           <dd className="font-bold tabular-nums text-region-accent">{statsDeCombat(espece).puissance}</dd>

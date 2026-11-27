@@ -1,8 +1,7 @@
 import { useStore } from 'zustand';
 import { useAccesPension } from './useAccesPension';
-import { Carte, Combat, Menu, PC, Shop } from './icones';
-import { IconePension, IconePokedex, IconeSortie } from './icones-menu';
-import type { Page } from './Navigation';
+import { IconeSortie } from './icones-menu';
+import { entreesNavigation, attributsEntree, type Page } from './entrees-navigation';
 import type { EtatSynchro } from './synchro';
 import { EtatSynchronisation } from './EtatSynchronisation';
 import { estProbleme } from './synchronisations';
@@ -11,8 +10,6 @@ import { PastilleCasino, useCasinoNouveau } from './PastilleCasino';
 import { PastillePension, PastilleOeufsPension, usePensionNouveau } from './PastillePension';
 import { evolutionProposee } from './evolution-proposee';
 import { erreurRetourMenu, useRetourMenuPrincipal } from './useRetourMenuPrincipal';
-
-const entrees = [ ['Combat', Combat], ['PC', PC], ['Shop', Shop], ['Carte', Carte], ['Pokédex', IconePokedex], ['Pension', IconePension], ['Menu', Menu] ] as const;
 
 export type InfosPartie = { nomPartie?: string; etatSynchro?: EtatSynchro; quandMenuPrincipal?: () => Promise<boolean> };
 
@@ -30,12 +27,9 @@ export function BarreLaterale({ page, choisir, signalCarte, inerte, origineMonde
   return <aside inert={inerte} className="barre-laterale hidden min-h-0 flex-col gap-4 border-r border-bordure bg-surface p-4 lg:flex">
     <div className="marque-pc py-4"><b className="font-titre text-xl text-region-accent">PokiClicker</b><span className="sous-titre-pc block text-sm text-texte-doux">Kanto</span></div>
     <nav aria-label="Navigation principale" className="grid gap-1">
-      {entrees.map(([titre, Icone], index) => <button key={titre} type="button" aria-current={active === titre ? 'page' : undefined}
-        aria-disabled={titre === 'Pension' && !pension.ouverte ? true : undefined}
-        aria-describedby={titre === 'Pension' && !pension.ouverte ? pension.description : undefined}
-        data-tuto={titre === 'PC' ? 'onglet-pc' : undefined}
-        data-signal={titre === 'Carte' && signalCarte ? 'true' : undefined} onClick={() => titre === 'Pension' && !pension.ouverte ? pension.expliquer() : choisir(titre)}
-        className={`entree-pc relative flex min-h-14 items-center gap-3 border border-transparent px-3 text-left text-lg ${titre === 'Pension' && !pension.ouverte ? 'opacity-60 ' : ''}${active === titre ? 'bg-selection font-bold text-region-accent' : 'text-texte-doux'}${titre === 'Carte' && signalCarte ? ' ring-4 ring-succes-base rebond-signal' : ''}`}>
+      {entreesNavigation.map(({ titre, Icone }, index) => <button key={titre} type="button" data-tuto={titre === 'PC' ? 'onglet-pc' : undefined}
+        {...attributsEntree(titre, active, choisir, pension, signalCarte,
+          'entree-pc relative flex min-h-14 items-center gap-3 border border-transparent px-3 text-left text-lg')}>
         {active === titre && <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-region-accent" />}
         <Icone /><span>{titre}</span><kbd aria-hidden="true" className="touche-pc ml-auto">{index + 1}</kbd>
         {titre === 'PC' && evolution && <span aria-hidden="true" className="h-2 w-2 rounded-full bg-succes-base" />}

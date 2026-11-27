@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useCallback, useState } from 'react';
 import { Image } from './Image';
 import { IconeBadge } from './icones';
 import { useTelephone } from './useTelephone';
+import { DetailBadge } from './DetailBadge';
 import './DexPC.css';
 
 export type PropsBoiteBadges = {
@@ -40,32 +40,8 @@ export function BoiteBadges({ badges, cache, claque }: PropsBoiteBadges) {
         {!telephone && <><strong>{badge.nom}</strong><span>{badge.obtenu ? badge.description : `à gagner : ${badge.arene}`}</span></>}
       </button>)}
     </div>
-    {!telephone && detail && <DetailBadge badge={detail} fermer={() => choisir(null)} />}
+    {!telephone && detail && <DetailBadge variante="compacte" badge={detail} fermer={() => choisir(null)} />}
     <p role="status">{actif ? `${actif.nom} : ${actif.description}` : badges.some(badge => badge.obtenu)
       ? 'Survole ou touche un badge pour voir son effet.' : "Aucun badge obtenu. Bats les champions d'arène !"}</p>
   </div>;
-}
-
-function DetailBadge({ badge, fermer }: { badge: PropsBoiteBadges['badges'][number]; fermer(): void }) {
-  const dialogue = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const origine = document.activeElement;
-    const element = dialogue.current!;
-    if (element.showModal) element.showModal();
-    else element.open = true;
-    element.querySelector('button')?.focus();
-    return () => {
-      element.close?.();
-      if (origine instanceof HTMLElement && origine.isConnected) origine.focus();
-    };
-  }, []);
-  return createPortal(<dialog ref={dialogue} aria-label={`Détail du badge ${badge.nom}`}
-    className="badge-detail-pc cadre m-auto bg-surface p-6 text-texte"
-    onCancel={e => { e.preventDefault(); fermer(); }}
-    onKeyDown={e => { if (e.key === 'Tab') { e.preventDefault(); dialogue.current?.querySelector('button')?.focus(); } }}>
-    <h2 className="font-titre text-xl font-bold">{badge.nom}</h2>
-    {badge.image && <Image genre="badge" src={badge.image} alt="" className={`mx-auto size-24 object-contain ${badge.obtenu ? '' : 'brightness-0 opacity-30'}`} />}
-    <p>{badge.description}</p>{!badge.obtenu && <p>à gagner : {badge.arene}</p>}
-    <button type="button" className="plaque min-h-11 px-3" onClick={fermer}>Fermer</button>
-  </dialog>, document.body);
 }

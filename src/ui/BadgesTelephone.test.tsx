@@ -16,6 +16,24 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+it('ouvre sans showModal et ferme par le fond en restaurant le focus', () => {
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value: undefined });
+  const { container } = render(<BadgesTelephone badges={badges} retour={vi.fn()} />);
+  const carte = screen.getByRole('button', { name: /Badge Roche,/ });
+  carte.focus();
+  fireEvent.click(carte);
+  const dialogue = screen.getByRole('dialog') as HTMLDialogElement;
+  expect(dialogue.open).toBe(true);
+  expect(dialogue.parentElement).toBe(document.body);
+  expect(container.contains(dialogue)).toBe(false);
+  expect(document.activeElement).toBe(within(dialogue).getByRole('button'));
+  fireEvent.pointerDown(within(dialogue).getByText('Effet'));
+  expect(screen.getByRole('dialog')).toBe(dialogue);
+  fireEvent.pointerDown(dialogue);
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(document.activeElement).toBe(carte);
+});
+
 it('affiche huit badges à gagner et le compteur vide', () => {
   render(<BadgesTelephone badges={badges} retour={vi.fn()} />);
   expect(screen.getByRole('status').textContent).toBe("Aucun badge obtenu. Bats les champions d'arène !");

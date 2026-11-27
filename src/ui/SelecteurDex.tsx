@@ -1,4 +1,5 @@
 import { useStore } from 'zustand';
+import { useState } from 'react';
 import { chargerPokemon } from '../core/pokemon';
 import { etatPokedex, pokedexDeKanto } from '../core/pokedex';
 import { storeJeu } from './store';
@@ -8,6 +9,39 @@ import { RepereMarque } from './RepereMarque';
 export type CleDex = 'pokedex' | 'shiny' | 'oeuf' | 'oeufShiny';
 const libelles: Record<CleDex, string> = { pokedex: 'Pokédex', shiny: 'Shiny', oeuf: 'Œuf', oeufShiny: 'Œuf shiny' };
 const catalogue = chargerPokemon();
+const normaliser = (texte: string) => texte.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').trim();
+
+export function useFiltreDex(total: number, captures: ReadonlySet<number>, vus: ReadonlySet<number>) {
+  const [saisie, saisir] = useState('');
+  const [filtre, filtrer] = useState('tous');
+  const [dex, definirDex] = useState<CleDex>('pokedex');
+  const listes = useListesDex();
+  const obtenus = listes[dex].captures;
+  const recherche = normaliser(saisie);
+  const numeroRecherche = /^(?:#|n°|n)?\s*(\d+)$/.exec(recherche);
+  const numeros = Array.from({ length: total }, (_, i) => i + 1).filter(n =>
+    !(filtre === 'obtenus' && !obtenus.has(n) || filtre === 'manquants' && obtenus.has(n)) &&
+    (!recherche || (numeroRecherche ? n === Number(numeroRecherche[1]) : etatPokedex(n, captures, vus) !== 'inconnu' && normaliser(catalogue.parNumero(n).nom).includes(recherche))));
+  const choisirDex = (cle: CleDex) => { definirDex(cle); filtrer('tous'); };
+  return { saisie, saisir, filtre, filtrer, dex, choisirDex, listes, recherche, numeros };
+}
+
+export function donneesCaseDex(numero: number, dex: CleDex, listes: ReturnType<typeof useListesDex>, captures: ReadonlySet<number>, vus: ReadonlySet<number>) {
+  const etat = etatDansDex(numero, listes[dex].captures, captures, vus);
+  return { etat, shiny: dex === 'pokedex' && listes.shiny.captures.has(numero),
+    eclos: dex === 'pokedex' && listes.oeuf.captures.has(numero), capture: etat === 'capture',
+    nom: etat !== 'inconnu' ? catalogue.parNumero(numero).nom : '???' } as const;
+}
+
+export function useFicheDex(numero: number, etat: ReturnType<typeof etatPokedex>) {
+  const equipe = useStore(storeJeu, e => e.equipe);
+  const pc = useStore(storeJeu, e => e.pc);
+  const espece = catalogue.parNumero(numero);
+  const capture = etat === 'capture';
+  return { espece, capture, nom: etat !== 'inconnu' ? espece.nom : '???',
+    silhouette: capture ? '' : etat === 'vu' ? 'grayscale opacity-60' : 'brightness-0 opacity-50',
+    emplacement: equipe.some(c => c?.pokemon.numero === numero) ? 'Dans ton équipe' : pc.some(p => p.numero === numero) ? 'Rangé dans ton PC' : 'Enregistré au Pokédex' };
+}
 export function useListesDex() {
   const pokedex = useStore(storeJeu, e => e.pokedex);
   const shiny = useStore(storeJeu, e => e.especesShiny);

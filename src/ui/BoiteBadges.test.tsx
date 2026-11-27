@@ -5,6 +5,21 @@ import { BoiteBadges } from './BoiteBadges';
 
 afterEach(cleanup);
 
+it('garde le focus sur Fermer avec Tab et le restaure après annulation', () => {
+  render(<BoiteBadges badges={badges} />);
+  const origine = screen.getByRole('button', { name: 'Badge Roche' });
+  origine.focus();
+  fireEvent.click(origine);
+  const dialogue = screen.getByRole('dialog');
+  const fermer = within(dialogue).getByRole('button', { name: 'Fermer' });
+  expect(document.activeElement).toBe(fermer);
+  expect(fireEvent.keyDown(fermer, { key: 'Tab', shiftKey: true })).toBe(false);
+  expect(document.activeElement).toBe(fermer);
+  expect(fireEvent(dialogue, new Event('cancel', { cancelable: true }))).toBe(false);
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(document.activeElement).toBe(origine);
+});
+
 const badges = ['roche', 'cascade', 'foudre', 'prisme', 'ame', 'marais', 'volcan', 'terre'].map((id, i) => ({
   id, nom: i === 0 ? 'Roche' : id, description: 'Dégâts Clic +50%',
   image: `img/badges/${id}.png`, arene: "Arène d'Argenta", obtenu: i === 0,
