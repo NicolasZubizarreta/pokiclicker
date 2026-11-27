@@ -222,7 +222,7 @@ Jeton, déconnexion, conflits entre onglets, erreurs d'écriture, ErrorBoundary,
 
 ## E. `refactor: qualité du code`
 
-`etat:a_faire` `est:28-50` `prio:1` · branche : `v2` · périmètre : tout le dépôt, à faire en dernier · 41 éléments
+`etat:en_cours` `est:28-50` `prio:1` · branche : `v2` · périmètre : tout le dépôt, à faire en dernier · 41 éléments
 
 ### Histoire
 Doublons, découpage de store.ts, EcranCombat, CarteKanto, PagePC, serveur. Éléments choisis par Nicolas le 19/11/2026.

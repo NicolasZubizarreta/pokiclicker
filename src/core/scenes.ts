@@ -1,6 +1,7 @@
 import donnees from '../../data/regions/kanto/scenes.json';
 import type { FormeCarte } from './monde';
 import { exiger, forme, identifiant, objet } from './sauvegarde-validation';
+import { fractionUnitaire, ratioPositif, texteNonVide } from './validation-donnees';
 
 export type FormeScene = Exclude<FormeCarte, { forme: 'cercle' }>;
 type Rectangle = { x: number; y: number; l: number; h: number };
@@ -31,20 +32,20 @@ export function ratioUtile(scene: Scene): number {
 }
 
 function texte(v: unknown): asserts v is string {
-  exiger(typeof v === 'string' && v.trim().length > 0, 'Texte non vide attendu');
+  exiger(texteNonVide(v), 'Texte non vide attendu');
 }
 
 function fraction(v: unknown): asserts v is number {
-  exiger(typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1,
+  exiger(fractionUnitaire(v),
     'Fraction entre 0 et 1 attendue');
 }
 
 function ratio(v: unknown) {
-  exiger(Array.isArray(v) && v.length === 2 && v.every(n => typeof n === 'number' && Number.isFinite(n) && n > 0),
+  exiger(ratioPositif(v),
     'Ratio positif à deux composantes attendu');
 }
 
-function validerForme(v: unknown) {
+function validerZoneScene(v: unknown) {
   objet(v);
   const communs = {
     zone: (zone: unknown) => { if (zone !== null) identifiant(zone); },
@@ -101,7 +102,7 @@ export function chargerScenes(fichier: unknown = donnees): Scene[] {
         ratio,
         formes: v => {
           exiger(Array.isArray(v), 'Tableau de formes attendu');
-          v.forEach(validerForme);
+          v.forEach(validerZoneScene);
         },
       }, { bulle: texte, tele: validerTele, recadrage: validerRectangle });
       exiger(!ids.has(id), 'Identifiant dupliqué');

@@ -1,5 +1,6 @@
 import { ajouterJetons } from './plafonds';
 import { libelleJetons } from './jeux-casino';
+import type { Alea } from './jeux-casino';
 import donnees from '../../data/casino.json';
 import type { MainBlackjack, MainBlackjackAncienne, MainJoueurBlackjack } from './sauvegarde-types';
 
@@ -14,7 +15,6 @@ const RANGS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']
 const COULEURS = ['S', 'H', 'D', 'C'];
 export const FORMAT_CARTE = /^(A|[2-9]|10|J|Q|K)-[SHDC]$/;
 
-export type Alea = () => number;
 type RegionBlackjack = { jetons: number; blackjackEnCours?: MainBlackjack | MainBlackjackAncienne; sabotBlackjack?: string[] };
 export type ResultatMain = 'blackjack' | 'gagne' | 'egalite' | 'perdu' | 'depasse' | 'abandon';
 export type MainReglee = {

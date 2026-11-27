@@ -3,6 +3,7 @@ import { deblocages } from './deblocages';
 import { pensionVisitee } from './pension';
 import { reglages } from './reglages';
 import type { DonneesRegion } from './sauvegarde-types';
+import { texteNonVide } from './validation-donnees';
 
 export type ActionTuto = 'clic' | 'vaincu' | 'equipe' | 'sac' | 'ok';
 export type EtapeTuto = { cible: string | null; texte: string; geste?: string; action: ActionTuto };
@@ -12,8 +13,6 @@ export type EvenementTuto = (typeof EVENEMENTS_TUTO)[number];
 export type DeclencheurTuto = { debut: 'nouvelle-partie' } | { cible: string; deblocage: string } | { evenement: EvenementTuto };
 export type EcranTuto = 'Combat' | 'Carte' | 'PC' | 'Casino' | 'Pension';
 export type Tutoriel = { id: string; titre: string; ecran: EcranTuto; declencheur: DeclencheurTuto; etapes: EtapeTuto[] };
-
-const texteNonVide = (valeur: unknown): valeur is string => typeof valeur === 'string' && valeur.trim().length > 0;
 
 export function validerTutoriels(liste: Tutoriel[]): void {
   const ids = new Set<string>();

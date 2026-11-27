@@ -9,30 +9,13 @@ import { reglages } from './reglages';
 import { tirerSexe } from './sexe';
 import { etatVip, prixAvecRemise } from './vip';
 import { lireSuivi } from './suivi';
+import { validerForme } from './validation-donnees';
+import { debiter } from './jeux-casino';
+import type { Alea, RegionJetons as RegionCasino, Resultat } from './jeux-casino';
 
 export type Casino = typeof donnees;
 export type Face = keyof Casino['pileOuFace']['faces'];
 export type Triplet = readonly [string, string, string];
-type RegionCasino = { readonly jetons: number };
-type Resultat<R, T = object> = ({ ok: true; region: R; message: string } & T) | { ok: false; raison: string };
-
-// Le document fournit aussi la forme attendue : champs requis, tableaux complets,
-// chaînes non vides et constantes numériques finies et positives.
-function validerForme(valeur: unknown, modele: unknown): void {
-  if (modele === null) {
-    if (valeur !== null && (typeof valeur !== 'string' || !valeur.trim())) throw new Error('Image casino invalide');
-  } else if (Array.isArray(modele)) {
-    if (!Array.isArray(valeur) || valeur.length !== modele.length) throw new Error('Liste casino invalide');
-    modele.forEach((entree, i) => validerForme(valeur[i], entree));
-  } else if (typeof modele === 'object') {
-    if (!valeur || typeof valeur !== 'object') throw new Error('Données casino invalides');
-    for (const [cle, entree] of Object.entries(modele)) {
-      validerForme((valeur as Record<string, unknown>)[cle], entree);
-    }
-  } else if (typeof modele === 'number') {
-    if (typeof valeur !== 'number' || !Number.isFinite(valeur) || valeur <= 0) throw new Error('Nombre casino invalide');
-  } else if (typeof valeur !== 'string' || !valeur.trim()) throw new Error('Texte casino invalide');
-}
 
 export function chargerCasino(source: unknown = donnees): Casino {
   validerForme(source, donnees);
@@ -76,7 +59,7 @@ export function objetsDuCasino(region: RegionBoutiqueCasino) {
 }
 
 export function acheterAuCasino<R extends RegionBoutiqueCasino>(region: R, id: string,
-  alea: () => number, genererId: () => string): Resultat<R, { numero?: number }> {
+  alea: Alea, genererId: () => string): Resultat<R, { numero?: number }> {
   const article = casino.boutique.find(o => o.key === id);
   if (!article) return { ok: false, raison: 'Objet inconnu.' };
   const ligne = objetsDuCasino(region).find(o => o.id === id)!;
@@ -158,7 +141,7 @@ export function echangerJetons<R extends RegionCasino & { argent: number }>(regi
     message: casino.messages.rachatJetons.replace('{argent}', espaces(argent)) };
 }
 
-export function tirerSymbole(alea: () => number): string {
+export function tirerSymbole(alea: Alea): string {
   let r = alea() * 100;
   for (const symbole of casino.symboles) {
     r -= symbole.poids;
@@ -175,14 +158,8 @@ export function gainMachine(symboles: Triplet, mise: number): number {
     ? mise * casino.deuxBaies.gain : 0;
 }
 
-function debiter<R extends RegionCasino>(region: R, mise: number): { ok: true; region: R } | { ok: false; raison: string } {
-  if (!Number.isInteger(mise) || mise < 1) return { ok: false, raison: casino.messages.miseInvalide };
-  if (region.jetons < mise) return { ok: false, raison: casino.messages.jetonsInsuffisants };
-  return { ok: true, region: { ...region, jetons: region.jetons - mise } };
-}
-
-export function jouerMachine<R extends RegionCasino>(region: R, mise: number, alea: () => number): Resultat<R, { symboles: Triplet; gain: number }> {
-  const debit = debiter(region, mise);
+export function jouerMachine<R extends RegionCasino>(region: R, mise: number, alea: Alea): Resultat<R, { symboles: Triplet; gain: number }> {
+  const debit = debiter(region, mise, casino.messages);
   if (!debit.ok) return debit;
   const symboles: Triplet = [tirerSymbole(alea), tirerSymbole(alea), tirerSymbole(alea)];
   const gain = gainMachine(symboles, mise);
@@ -192,9 +169,9 @@ export function jouerMachine<R extends RegionCasino>(region: R, mise: number, al
       : casino.messages.gagne.replace('{gain}', String(gain / mise)) };
 }
 
-export function jouerPileOuFace<R extends RegionCasino>(region: R, mise: number, choix: Face, alea: () => number): Resultat<R, { resultat: Face; gain: number }> {
+export function jouerPileOuFace<R extends RegionCasino>(region: R, mise: number, choix: Face, alea: Alea): Resultat<R, { resultat: Face; gain: number }> {
   if (choix !== 'face' && choix !== 'pile') return { ok: false, raison: casino.messages.choixInvalide };
-  const debit = debiter(region, mise);
+  const debit = debiter(region, mise, casino.messages);
   if (!debit.ok) return debit;
   const resultat = alea() < casino.pileOuFace.seuilFace ? 'face' : 'pile';
   const gain = choix === resultat ? mise * casino.pileOuFace.gain : 0;

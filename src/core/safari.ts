@@ -7,6 +7,7 @@ import { reglages } from './reglages';
 import type { DonneesRegion, PokemonPossede, SafariEnCours } from './sauvegarde-types';
 import { tirerSexe } from './sexe';
 import { sansCle } from './sans-cle';
+import type { Alea } from './jeux-casino';
 
 /**
  * Parc Safari (ticket F-j2-33) : visite payante de `visite.pas` pas et `visite.balles` Safari Balls. Chaque pas peut faire
@@ -16,7 +17,6 @@ import { sansCle } from './sans-cle';
 export type Safari = typeof donnees;
 export type Humeur = 'neutre' | 'appat' | 'colere';
 type Refus = { ok: false; raison: string };
-type Alea = () => number;
 const refus = (raison: string): Refus => ({ ok: false, raison });
 
 export function chargerSafari(source: unknown = donnees): Safari {

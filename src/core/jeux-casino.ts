@@ -1,5 +1,6 @@
 import { ajouterJetons } from './plafonds';
 import donnees from '../../data/casino-jeux.json';
+import { validerForme } from './validation-donnees';
 
 /**
  * Trois jeux du casino (ticket C) : roulette, plus ou moins, carte à gratter.
@@ -10,23 +11,11 @@ import donnees from '../../data/casino-jeux.json';
 
 export type JeuxCasino = typeof donnees;
 export type Alea = () => number;
-type RegionJetons = { readonly jetons: number };
-type Resultat<R, T = object> = ({ ok: true; region: R; message: string } & T) | { ok: false; raison: string };
-
-function validerForme(valeur: unknown, modele: unknown): void {
-  if (Array.isArray(modele)) {
-    if (!Array.isArray(valeur) || valeur.length !== modele.length) throw new Error('Liste casino invalide');
-    modele.forEach((entree, i) => validerForme(valeur[i], entree));
-  } else if (modele !== null && typeof modele === 'object') {
-    if (!valeur || typeof valeur !== 'object') throw new Error('Données casino invalides');
-    for (const [cle, entree] of Object.entries(modele)) validerForme((valeur as Record<string, unknown>)[cle], entree);
-  } else if (typeof modele === 'number') {
-    if (typeof valeur !== 'number' || !Number.isSafeInteger(valeur) || valeur <= 0) throw new Error('Nombre casino invalide');
-  } else if (typeof valeur !== 'string' || !valeur.trim()) throw new Error('Texte casino invalide');
-}
+export type RegionJetons = { readonly jetons: number };
+export type Resultat<R, T = object> = ({ ok: true; region: R; message: string } & T) | { ok: false; raison: string };
 
 export function chargerJeuxCasino(source: unknown = donnees): JeuxCasino {
-  validerForme(source, donnees);
+  validerForme(source, donnees, { entiers: true });
   const jeux = structuredClone(source) as JeuxCasino;
   const { roulette, plusOuMoins, gratter, voltorbe } = jeux;
   const cases = voltorbe.taille * voltorbe.taille;
@@ -60,9 +49,10 @@ export const remplir = (modele: string, valeurs: Record<string, string | number>
     return typeof valeur === 'number' ? formatNombre.format(valeur) : String(valeur ?? '');
   });
 
-export function debiter<R extends RegionJetons>(region: R, mise: number): { ok: true; region: R } | { ok: false; raison: string } {
-  if (!Number.isInteger(mise) || mise < 1) return { ok: false, raison: messages.miseInvalide };
-  if (region.jetons < mise) return { ok: false, raison: messages.jetonsInsuffisants };
+export function debiter<R extends RegionJetons>(region: R, mise: number,
+  textes: { miseInvalide: string; jetonsInsuffisants: string } = messages): { ok: true; region: R } | { ok: false; raison: string } {
+  if (!Number.isInteger(mise) || mise < 1) return { ok: false, raison: textes.miseInvalide };
+  if (region.jetons < mise) return { ok: false, raison: textes.jetonsInsuffisants };
   return { ok: true, region: { ...region, jetons: region.jetons - mise } };
 }
 

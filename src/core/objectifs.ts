@@ -1,4 +1,5 @@
 import donnees from '../../data/objectifs.json';
+import { texteNonVide } from './validation-donnees';
 
 type Definition = { id: string; type: 'equipement' | 'palierPokedex' | 'pension' | 'objetShop'; exclus?: string[]; objet?: string; texte: string; texteFait: string; cible: string };
 export type CatalogueObjectifs = { alternanceMs: number; boss: { texteBoss: string; texteZoneSuivante: string; texteZoneSuivanteFait: string; libelle: string }; fonctionnalites: Definition[] };
@@ -12,41 +13,53 @@ export type EntreeObjectifs = {
   pension: { ouverte: boolean; parents: number; oeufs: number; especesEcloses: number };
 };
 
+const erreur = () => { throw new Error('Données des objectifs invalides'); };
+
+function objet(v: unknown): Record<string, unknown> {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return erreur();
+  return v as Record<string, unknown>;
+}
+
+function cles(v: Record<string, unknown>, attendues: string[]) {
+  if (Object.keys(v).some(c => !attendues.includes(c))) erreur();
+}
+
+function texte(v: unknown, variables: string[] = []) {
+  if (!texteNonVide(v)) return erreur();
+  const reste = v.replace(/\{([^{}]+)\}/g, (_, cle: string) => { if (!variables.includes(cle)) erreur(); return ''; });
+  if (/[{}]/.test(reste)) erreur();
+}
+
+function validerBoss(valeur: unknown) {
+  const boss = objet(valeur);
+  cles(boss, ['texteBoss', 'texteZoneSuivante', 'texteZoneSuivanteFait', 'libelle']);
+  texte(boss.texteBoss, ['nom', 'etapes']); texte(boss.texteZoneSuivante, ['zone']); texte(boss.texteZoneSuivanteFait, ['zone']); texte(boss.libelle);
+}
+
+function validerDefinition(valeur: unknown, ids: Set<string>) {
+  const d = objet(valeur);
+  const types = ['equipement', 'palierPokedex', 'pension', 'objetShop'];
+  if (!types.includes(d.type as string)) erreur();
+  cles(d, ['id', 'type', 'texte', 'texteFait', 'cible', ...(d.type === 'equipement' ? ['exclus'] : d.type === 'objetShop' ? ['objet'] : [])]);
+  texte(d.id); if (ids.has(d.id as string) || d.id === 'boss') erreur(); ids.add(d.id as string);
+  texte(d.texte, d.type === 'palierPokedex' ? ['nombre', 'palier', 'bonus'] : []); texte(d.texteFait);
+  if (!['Combat', 'PC', 'Shop', 'Carte', 'Pokédex', 'Menu', 'Monde', 'Casino', 'Pension', 'Centre'].includes(d.cible as string)) erreur();
+  if (d.type === 'objetShop') texte(d.objet);
+  if (d.type === 'equipement') {
+    if (!Array.isArray(d.exclus)) return erreur();
+    d.exclus.forEach(v => texte(v));
+  }
+}
+
 export function chargerObjectifs(source: unknown = donnees): CatalogueObjectifs {
-  const erreur = () => { throw new Error('Données des objectifs invalides'); };
-  const objet = (v: unknown): Record<string, unknown> => {
-    if (!v || typeof v !== 'object' || Array.isArray(v)) return erreur();
-    return v as Record<string, unknown>;
-  };
-  const cles = (v: Record<string, unknown>, attendues: string[]) => {
-    if (Object.keys(v).some(c => !attendues.includes(c))) erreur();
-  };
-  const texte = (v: unknown, variables: string[] = []) => {
-    if (typeof v !== 'string' || !v.trim()) return erreur();
-    const reste = v.replace(/\{([^{}]+)\}/g, (_, cle: string) => { if (!variables.includes(cle)) erreur(); return ''; });
-    if (/[{}]/.test(reste)) erreur();
-  };
   const racine = objet(source);
   cles(racine, ['alternanceMs', 'boss', 'fonctionnalites']);
   if (!Number.isInteger(racine.alternanceMs) || (racine.alternanceMs as number) <= 0) erreur();
-  const boss = objet(racine.boss);
-  cles(boss, ['texteBoss', 'texteZoneSuivante', 'texteZoneSuivanteFait', 'libelle']);
-  texte(boss.texteBoss, ['nom', 'etapes']); texte(boss.texteZoneSuivante, ['zone']); texte(boss.texteZoneSuivanteFait, ['zone']); texte(boss.libelle);
+  validerBoss(racine.boss);
   if (!Array.isArray(racine.fonctionnalites)) return erreur();
   const ids = new Set<string>();
   for (const valeur of racine.fonctionnalites) {
-    const d = objet(valeur);
-    const types = ['equipement', 'palierPokedex', 'pension', 'objetShop'];
-    if (!types.includes(d.type as string)) erreur();
-    cles(d, ['id', 'type', 'texte', 'texteFait', 'cible', ...(d.type === 'equipement' ? ['exclus'] : d.type === 'objetShop' ? ['objet'] : [])]);
-    texte(d.id); if (ids.has(d.id as string) || d.id === 'boss') erreur(); ids.add(d.id as string);
-    texte(d.texte, d.type === 'palierPokedex' ? ['nombre', 'palier', 'bonus'] : []); texte(d.texteFait);
-    if (!['Combat', 'PC', 'Shop', 'Carte', 'Pokédex', 'Menu', 'Monde', 'Casino', 'Pension', 'Centre'].includes(d.cible as string)) erreur();
-    if (d.type === 'objetShop') texte(d.objet);
-    if (d.type === 'equipement') {
-      if (!Array.isArray(d.exclus)) return erreur();
-      d.exclus.forEach(v => texte(v));
-    }
+    validerDefinition(valeur, ids);
   }
   return structuredClone(source) as CatalogueObjectifs;
 }

@@ -7,6 +7,7 @@ import { reglages } from './reglages';
 import { chaine, exiger, forme, identifiant, objet } from './sauvegarde-validation';
 import { etatMondeDe } from './sauvegarde';
 import type { DonneesRegion } from './sauvegarde-types';
+import { entierSur } from './validation-donnees';
 
 export type ObjetCle = { id: string; nom: string; description: string; image: string | null };
 
@@ -195,7 +196,7 @@ export function blocage(cat: CatalogueEvenements, region: DonneesRegion, zoneId:
   return { ok: true };
 }
 
-const entier = (v: unknown) => exiger(typeof v === 'number' && Number.isSafeInteger(v), 'Entier attendu');
+const entier = (v: unknown) => exiger(entierSur(v), 'Entier attendu');
 const positif = (v: unknown) => {
   entier(v);
   exiger((v as number) > 0, 'Entier strictement positif attendu');
