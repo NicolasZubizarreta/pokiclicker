@@ -1,31 +1,22 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId } from 'react';
+import { useDialogueModalMonte } from './useDialogueModal';
 import { createPortal } from 'react-dom';
 import './Diplome.css';
 
 export function Diplome({ diplome, fermer }: {
   diplome: { nom: string; date: string }; fermer(): void;
 }) {
-  const dialogue = useRef<HTMLDialogElement>(null);
   const titre = useId();
   // Une date illisible (sauvegarde ancienne ou modifiée) ne doit pas faire planter l'affichage.
   const dateValide = !Number.isNaN(new Date(diplome.date).getTime());
-  useEffect(() => {
-    const origine = document.activeElement;
-    const fenetre = dialogue.current!;
-    fenetre.showModal();
-    fenetre.querySelector('button')?.focus();
-    return () => {
-      fenetre.close();
-      if (origine instanceof HTMLElement && origine.isConnected) origine.focus();
-    };
-  }, []);
+  const { dialogueRef, onCancel } = useDialogueModalMonte(fermer, fenetre => fenetre.querySelector('button')?.focus());
 
-  return createPortal(<dialog ref={dialogue} aria-labelledby={titre}
+  return createPortal(<dialog ref={dialogueRef} aria-labelledby={titre}
     className="diplome-fenetre cadre m-auto w-full max-w-screen-lg bg-surface p-4 text-base text-texte md:p-6"
-    onCancel={event => { event.preventDefault(); fermer(); }}
+    onCancel={onCancel}
     onKeyDown={event => {
       if (event.key !== 'Tab') return;
-      const boutons = dialogue.current!.querySelectorAll('button');
+      const boutons = dialogueRef.current!.querySelectorAll('button');
       const premier = boutons[0]!;
       const dernier = boutons[boutons.length - 1]!;
       if (event.shiftKey && document.activeElement === premier) { event.preventDefault(); dernier.focus(); }

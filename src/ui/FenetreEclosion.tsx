@@ -1,4 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { useDialogueModalMonteLayout } from './useDialogueModal';
 import { useStore } from 'zustand';
 import { reglages } from '../core/reglages';
 import { storeJeu, type StoreJeu } from './store';
@@ -15,16 +16,10 @@ export function FenetreEclosion({ store = storeJeu }: { store?: Pick<StoreJeu, '
 
 function Naissance({ eclosion: e, fermer }: { eclosion: EclosionAffichee; fermer(): void }) {
   const [etape, changer] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'revele' : 'secousse');
-  const dialogue = useRef<HTMLDialogElement>(null);
   const action = useRef<HTMLButtonElement>(null);
   const titre = useId();
   const revele = etape === 'revele';
-  useLayoutEffect(() => {
-    const fenetre = dialogue.current!;
-    const origine = document.activeElement;
-    fenetre.showModal();
-    return () => { fenetre.close(); if (origine instanceof HTMLElement && origine.isConnected) origine.focus(); };
-  }, []);
+  const { dialogueRef, onCancel } = useDialogueModalMonteLayout(() => { if (revele) fermer(); else changer('revele'); });
   useEffect(() => {
     action.current?.focus();
     action.current?.scrollIntoView?.({ block: 'nearest' });
@@ -37,8 +32,8 @@ function Naissance({ eclosion: e, fermer }: { eclosion: EclosionAffichee; fermer
     const delais = [setTimeout(() => changer('fissure'), 1800), setTimeout(() => changer('eclair'), 2700), setTimeout(() => changer('revele'), 3000)];
     return () => { delais.forEach(clearTimeout); media?.removeEventListener('change', reduire); };
   }, [revele]);
-  return <dialog ref={dialogue} className="fenetre-eclosion" aria-labelledby={titre}
-    onCancel={event => { event.preventDefault(); if (revele) fermer(); else changer('revele'); }}>
+  return <dialog ref={dialogueRef} className="fenetre-eclosion" aria-labelledby={titre}
+    onCancel={onCancel}>
     <div className="eclosion-corps">
       <h2 id={titre} aria-live="polite">{revele ? `${e.nom} est né !` : 'Ton œuf bouge…'}</h2>
       <div className="eclosion-scene" data-etape={etape} aria-hidden="true">

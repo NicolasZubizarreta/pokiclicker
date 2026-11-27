@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type ReactNode } from 'react';
+import { useDialogueModal } from './useDialogueModal';
 import type { ApercuBoss as DonneesBoss } from '../core/apercu-boss';
 import { chargerPokemon, nomType } from '../core/pokemon';
 import { storeJeu, type StoreJeu } from './store';
@@ -22,18 +23,17 @@ export function ContenuBoss({ boss }: { boss: DonneesBoss }) {
 export function ApercuBoss({ children, store = storeJeu }: { children: ReactNode; store?: StoreJeu }) {
   const disponible = useStore(store, etat => Boolean(etat.zone && (etat.zone.type === 'ligue' || etat.zone.etapes === 10) && etat.zone.id !== 'kanto.labo' && !etat.zone.id.startsWith('evenement:') && !etat.evenement));
   const [boss, definir] = useState<DonneesBoss | null>(null);
-  const dialogue = useRef<HTMLDialogElement>(null);
+  const { dialogueRef, fermer, onCancel } = useDialogueModal();
   const bouton = useRef<HTMLButtonElement>(null);
   const titre = useId();
-  const fermer = () => dialogue.current?.close();
   if (!disponible) return <>{children}</>;
   return <>
     <button ref={bouton} type="button" aria-label="Aperçu du boss" className="relative inline-flex min-h-11 min-w-11 items-center justify-center" onClick={() => {
       const apercu = store.getState().apercuBoss();
-      if (apercu) { definir(apercu); dialogue.current?.showModal(); }
+      if (apercu) { definir(apercu); dialogueRef.current?.showModal(); }
     }}>{children}</button>
-    <dialog ref={dialogue} aria-labelledby={titre} className="fiche-pokemon cadre w-full max-w-lg bg-surface p-4 text-base text-texte tabular-nums"
-      onClose={() => bouton.current?.focus()} onCancel={event => { event.preventDefault(); fermer(); }} onPointerDown={event => { if (event.target === event.currentTarget) fermer(); }}>
+    <dialog ref={dialogueRef} aria-labelledby={titre} className="fiche-pokemon cadre w-full max-w-lg bg-surface p-4 text-base text-texte tabular-nums"
+      onClose={() => bouton.current?.focus()} onCancel={onCancel} onPointerDown={event => { if (event.target === event.currentTarget) fermer(); }}>
       <h2 id={titre} className="font-titre text-xl">Boss de la zone</h2>
       {boss && <ContenuBoss boss={boss} />}
       <button className="plaque min-h-11 px-4" onClick={fermer}>Fermer</button>

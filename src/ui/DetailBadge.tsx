@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId } from 'react';
+import { useDialogueModalMonte } from './useDialogueModal';
 import { createPortal } from 'react-dom';
 import type { PropsBoiteBadges } from './BoiteBadges';
 import { Image } from './Image';
@@ -13,30 +14,19 @@ export function IllustrationBadge({ badge, grand = false }: { badge: Badge; gran
 }
 
 export function DetailBadge({ badge, fermer, variante }: { badge: Badge; fermer(): void; variante: 'compacte' | 'complete' }) {
-  const dialogue = useRef<HTMLDialogElement>(null);
   const titre = useId();
-  useEffect(() => {
-    const origine = document.activeElement;
-    const element = dialogue.current!;
-    if (element.showModal) element.showModal();
-    else element.open = true;
-    element.querySelector('button')?.focus();
-    return () => {
-      element.close?.();
-      if (origine instanceof HTMLElement && origine.isConnected) origine.focus();
-    };
-  }, []);
-  return createPortal(variante === 'compacte' ? <dialog ref={dialogue} aria-label={`Détail du badge ${badge.nom}`}
+  const { dialogueRef, onCancel } = useDialogueModalMonte(fermer, fenetre => fenetre.querySelector('button')?.focus());
+  return createPortal(variante === 'compacte' ? <dialog ref={dialogueRef} aria-label={`Détail du badge ${badge.nom}`}
     className="badge-detail-pc cadre m-auto bg-surface p-6 text-texte"
-    onCancel={e => { e.preventDefault(); fermer(); }}
-    onKeyDown={e => { if (e.key === 'Tab') { e.preventDefault(); dialogue.current?.querySelector('button')?.focus(); } }}>
+    onCancel={onCancel}
+    onKeyDown={e => { if (e.key === 'Tab') { e.preventDefault(); dialogueRef.current?.querySelector('button')?.focus(); } }}>
     <h2 className="font-titre text-xl font-bold">{badge.nom}</h2>
     {badge.image && <Image genre="badge" src={badge.image} alt="" className={`mx-auto size-24 object-contain ${badge.obtenu ? '' : 'brightness-0 opacity-30'}`} />}
     <p>{badge.description}</p>{!badge.obtenu && <p>à gagner : {badge.arene}</p>}
     <button type="button" className="plaque min-h-11 px-3" onClick={fermer}>Fermer</button>
-  </dialog> : <dialog ref={dialogue} aria-labelledby={titre}
+  </dialog> : <dialog ref={dialogueRef} aria-labelledby={titre}
     className="guide-fenetre cadre w-full max-w-3xl bg-surface p-0 text-base text-texte"
-    onCancel={event => { event.preventDefault(); fermer(); }}
+    onCancel={onCancel}
     onPointerDown={event => { if (event.target === event.currentTarget) fermer(); }}>
     <header className="flex items-center justify-between gap-4 p-4">
       <h2 id={titre} className="font-titre text-2xl font-semibold">Badge {badge.nom}</h2>

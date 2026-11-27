@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useDialogueModalMonte } from './useDialogueModal';
 import { imageDesCredits, planCredits, tirerImageFlottante, type ImageFlottante } from '../core/credits';
 import taillesImages from '../../public/img/tailles.json';
 import './Credits.css';
@@ -20,22 +21,12 @@ export function Credits({ fermerCredits, alea = Math.random }: {
   const [page, choisirPage] = useState(0);
   const [sortie, sortir] = useState(false);
   const plan = useMemo(() => planCredits(pages), [pages]);
-  const dialogue = useRef<HTMLDialogElement>(null);
   const ruban = useRef<HTMLDivElement>(null);
   const flottants = useRef<HTMLDivElement>(null);
   const contenu = useRef<HTMLDivElement>(null);
   const titre = useId();
 
-  useEffect(() => {
-    const avant = document.activeElement;
-    const fenetre = dialogue.current!;
-    fenetre.showModal();
-    contenu.current?.focus();
-    return () => {
-      fenetre.close();
-      if (avant instanceof HTMLElement && avant.isConnected) avant.focus();
-    };
-  }, []);
+  const { dialogueRef, onCancel } = useDialogueModalMonte(() => sortir(true), () => contenu.current?.focus());
 
   useEffect(() => {
     const preference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -55,7 +46,7 @@ export function Credits({ fermerCredits, alea = Math.random }: {
     if (pages || sortie) return;
     // Le texte entre par le bas de l'écran et sort par le haut, à vitesse constante.
     const animation = ruban.current?.animate?.([
-      { transform: `translateY(${dialogue.current?.clientHeight ?? 0}px)` },
+      { transform: `translateY(${dialogueRef.current?.clientHeight ?? 0}px)` },
       { transform: `translateY(-${ruban.current.scrollHeight}px)` },
     ], { delay: plan.temps.delaiMs, duration: plan.temps.dureeMs, easing: 'linear', fill: 'both' });
     const fin = window.setTimeout(() => sortir(true), plan.temps.delaiMs + plan.temps.dureeMs + plan.temps.finMs);
@@ -92,7 +83,7 @@ export function Credits({ fermerCredits, alea = Math.random }: {
       expirations.forEach(id => window.clearTimeout(id));
       actifs.forEach((_, image) => image.remove());
     };
-  }, [pages, sortie, plan, alea]);
+  }, [pages, sortie, plan, alea, dialogueRef]);
 
   const [partie] = useState(() => {
     const etat = storeJeu.getState();
@@ -102,10 +93,10 @@ export function Credits({ fermerCredits, alea = Math.random }: {
   const generique = [...plan.sections, partie];
   const sections = pages ? [generique[page]!] : generique;
   const style = { '--credits-fondu': `${plan.temps.fonduMs}ms` } as CSSProperties;
-  return <dialog ref={dialogue} aria-labelledby={titre} aria-modal="true" data-region="kanto" data-theme="dark"
+  return <dialog ref={dialogueRef} aria-labelledby={titre} aria-modal="true" data-region="kanto" data-theme="dark"
     className={`credits bg-fond text-texte font-texte text-base ${sortie ? 'credits-sortie' : ''}`}
     style={style}
-    onCancel={event => { event.preventDefault(); sortir(true); }}>
+    onCancel={onCancel}>
     <div ref={flottants} aria-hidden="true" className="credits-couche" />
     <div ref={contenu} tabIndex={-1} className="credits-defilement break-words">
       <div ref={ruban} className="credits-ruban">

@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { useId, useState, type CSSProperties } from 'react';
+import { useDialogueModalMonte } from './useDialogueModal';
 import { createPortal } from 'react-dom';
 import { useStore } from 'zustand';
 import { LigneesDex, RencontresDex } from './CollectionDex';
@@ -97,22 +98,12 @@ export function PokedexTelephone({ retour, ouvrirDiplome }: { retour(): void; ou
 
 function DetailEspece({ numero, etat, fermer }: { numero: number; etat: ReturnType<typeof etatPokedex>; fermer(): void }) {
   const { capture, espece, nom, silhouette, emplacement } = useFicheDex(numero, etat);
-  const dialogue = useRef<HTMLDialogElement>(null);
   const titre = useId();
-  useEffect(() => {
-    const origine = document.activeElement;
-    const fenetre = dialogue.current!;
-    fenetre.showModal();
-    fenetre.querySelector('button')?.focus();
-    return () => {
-      fenetre.close();
-      if (origine instanceof HTMLElement && origine.isConnected) origine.focus();
-    };
-  }, []);
+  const { dialogueRef, onCancel } = useDialogueModalMonte(fermer, fenetre => fenetre.querySelector('button')?.focus());
 
-  return createPortal(<dialog ref={dialogue} aria-labelledby={titre}
+  return createPortal(<dialog ref={dialogueRef} aria-labelledby={titre}
     className="guide-fenetre cadre w-full max-w-3xl bg-surface p-0 text-base text-texte"
-    onCancel={event => { event.preventDefault(); fermer(); }}
+    onCancel={onCancel}
     onPointerDown={event => { if (event.target === event.currentTarget) fermer(); }}>
     <header className="flex items-center justify-between gap-4 p-4">
       <h2 id={titre} className="font-titre text-xl font-semibold">{nom} · N° {numero}</h2>

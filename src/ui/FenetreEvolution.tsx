@@ -1,4 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
+import { useDialogueModalMonteLayout } from './useDialogueModal';
 import { useStore } from 'zustand';
 import { spriteAffiche } from './affichage-pokemon';
 import { Image } from './Image';
@@ -18,28 +19,21 @@ export function FenetreEvolution({ store = storeJeu }: { store?: StoreFenetre })
 }
 
 function Evolution({ modal, store }: { modal: ModalEvolution; store: StoreFenetre }) {
-  const dialogue = useRef<HTMLDialogElement>(null);
   const action = useRef<HTMLButtonElement>(null);
   const titre = useId();
   const { phase, pokemon } = modal;
   const etat = store.getState();
-  useLayoutEffect(() => {
-    const fenetre = dialogue.current!;
-    const origine = document.activeElement;
-    fenetre.showModal();
-    return () => { fenetre.close(); if (origine instanceof HTMLElement && origine.isConnected) origine.focus(); };
-  }, []);
+  const { dialogueRef, onCancel } = useDialogueModalMonteLayout(() => {
+    if (phase === 'proposition') etat.reporterEvolution();
+    else if (phase === 'fin') etat.fermerEvolution();
+  });
   useEffect(() => { action.current?.focus(); }, [phase]);
   const sprite = (numero: number) => spriteAffiche({ ...pokemon, numero });
   const intitule = phase === 'proposition' ? texteModal(messagesEvolution.surLePoint, { nom: modal.nom })
     : phase === 'animation' ? texteModal(messagesEvolution.enCours, { nom: modal.nom })
       : texteModal(messagesEvolution.felicitations, { ancien: modal.nomAncien, nouveau: modal.nomNouveau });
-  return <dialog ref={dialogue} className="fenetre-eclosion fenetre-evolution" aria-labelledby={titre}
-    onCancel={event => {
-      event.preventDefault();
-      if (phase === 'proposition') etat.reporterEvolution();
-      else if (phase === 'fin') etat.fermerEvolution();
-    }}>
+  return <dialog ref={dialogueRef} className="fenetre-eclosion fenetre-evolution" aria-labelledby={titre}
+    onCancel={onCancel}>
     <div className="eclosion-corps">
       <h2 id={titre} aria-live="polite">{intitule}</h2>
       <div className="eclosion-scene evolution-scene">
