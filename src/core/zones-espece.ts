@@ -1,4 +1,4 @@
-import { chargerEvolutions, type Evolutions } from './evolution';
+import { chargerEvolutions, construireOrigines, type Evolutions } from './evolution';
 import { kanto } from './regions';
 
 export type ZonesEspece = {
@@ -14,8 +14,7 @@ type Donnees = {
 const defaut: Donnees = { zones: kanto.zones, evolutions: chargerEvolutions() };
 
 export function zonesDeEspece(numero: number, donnees: Donnees = defaut): ZonesEspece {
-  const origines = new Map([...donnees.evolutions.niveau, ...donnees.evolutions.pierre]
-    .map(evolution => [evolution.vers, evolution.de]));
+  const origines = construireOrigines(donnees.evolutions);
   let stade: number | undefined = numero;
   while (stade !== undefined) {
     const zones = donnees.zones.filter(zone => zone.sauvages?.some(p => p.pokemon === stade))

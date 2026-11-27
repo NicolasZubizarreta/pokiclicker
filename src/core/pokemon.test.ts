@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import types from '../../data/types.json';
 import { chargerPokemon, nomType } from './pokemon';
+import pokemon from '../../data/pokemon.json';
+
+it('réutilise le catalogue par défaut et reconstruit les catalogues injectés', () => {
+  expect(chargerPokemon() === chargerPokemon()).toBe(true);
+  expect(chargerPokemon(pokemon)).not.toBe(chargerPokemon(pokemon));
+  const fichier = structuredClone(pokemon);
+  chargerPokemon(fichier);
+  fichier.version = 0;
+  expect(() => chargerPokemon(fichier)).toThrow('Fichier Pokémon invalide');
+});
 
 describe('nomType', () => {
   it('couvre les mêmes clés que data/types.json', () => {

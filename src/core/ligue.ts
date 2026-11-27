@@ -28,9 +28,10 @@ export function chargerLigue(fichier: unknown, zone: Zone): FichierLigue {
     ids.add(dresseur.id);
   });
   ligue.combats.forEach((combat, i) => {
-    const rencontre = i === 9 ? zone.boss : zone.adversaires![i]!;
+    const rencontre = i === 9 ? zone.boss : zone.adversaires?.[i];
     verifier(combat && combat.etape === i + 1
       && combat.dresseur === ligue.dresseurs[Math.floor(i / 2)]!.id, 'ordre des combats invalide.');
+    verifier(rencontre, `rencontre manquante pour la zone ${zone.id}, étape ${i + 1}.`);
     verifier(combat.pokemon === rencontre.pokemon && combat.niveau === rencontre.niveau
       && combat.nom === rencontre.nom, `combat ${i + 1} différent de la zone.`);
     verifier(combat.minuteurMs === reglages.combat.minuteurBossMs, 'minuteur incompatible.');

@@ -1,6 +1,12 @@
 import { chargerEvenements } from './evenements';
 import { kanto } from './regions';
 import type { DonneesRegion } from './sauvegarde';
+import blueRevanches from '../../data/evenements/blue-revanches.json';
+import chenBoss from '../../data/evenements/chen-boss.json';
+import fin from '../../data/evenements/fin.json';
+import intro from '../../data/evenements/intro.json';
+import rival from '../../data/evenements/rival.json';
+import ronflex from '../../data/evenements/ronflex.json';
 
 export const routeRonflex = 'kanto.route-de-ronflex';
 export const routeRonflexTerminee = (region: DonneesRegion, zoneId: string) =>
@@ -35,6 +41,13 @@ export function normaliserRonflex(region: DonneesRegion): DonneesRegion {
 }
 
 export const evenementsKanto = chargerEvenements(
-  import.meta.glob('../../data/evenements/{intro,rival,ronflex,fin,chen-boss,blue-revanches}.json', { eager: true, import: 'default' }),
+  {
+    '../../data/evenements/blue-revanches.json': blueRevanches,
+    '../../data/evenements/chen-boss.json': chenBoss,
+    '../../data/evenements/fin.json': fin,
+    '../../data/evenements/intro.json': intro,
+    '../../data/evenements/rival.json': rival,
+    '../../data/evenements/ronflex.json': ronflex,
+  },
   { zone: id => id === 'kanto.labo' ? { ...kanto.lieu('labo'), id, sansCombat: true, liens: [] } : kanto.zone(id) },
 );

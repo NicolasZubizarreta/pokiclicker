@@ -2,6 +2,18 @@ import { expect, it } from 'vitest';
 import donnees from '../../data/easter-eggs.json';
 import fixture from '../../tests/fixtures/v1-easter-eggs.json';
 import { chargerEasterEggs, effetDe, stadeEvolution } from './easter-eggs';
+import evolutions from '../../data/evolutions.json';
+import { stade } from './evolution';
+
+it('conserve les stades des 151 espèces avec le calcul partagé', () => {
+  const liens = Object.values(evolutions).flat();
+  for (let numero = 1; numero <= 151; numero++) {
+    const parent = liens.find(e => e.vers === numero);
+    const attendu = !parent ? 1 : liens.some(e => e.vers === parent.de) ? 3 : 2;
+    expect(stadeEvolution(numero), `espèce ${numero}`).toBe(attendu);
+    expect(stade(numero), `espèce ${numero}`).toBe(attendu);
+  }
+});
 
 it('normalise les surnoms et respecte les effets inactifs', () => {
   expect(effetDe(' DinnerBone ')).toBe('retourne');

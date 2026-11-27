@@ -1,5 +1,5 @@
 import donnees from '../../data/easter-eggs.json';
-import evolutions from '../../data/evolutions.json';
+import { stade } from './evolution';
 
 type Effet = 'retourne' | 'arc-en-ciel' | 'caca' | 'photo' | 'missingno';
 type Fichier = Omit<typeof donnees, 'effets'> & { effets: (Omit<typeof donnees.effets[number], 'effet'> & { effet: Effet | null })[] };
@@ -39,8 +39,6 @@ export function photosDe(surnom?: string): readonly string[] | null {
 }
 export function stadeEvolution(numero: number): 1 | 2 | 3 {
   if (!Number.isInteger(numero) || numero < 1 || numero > 151) throw new Error('Numéro de Pokémon invalide.');
-  const liens = Object.values(evolutions).flat();
-  const parent = liens.find(e => e.vers === numero);
-  if (!parent) return 1;
-  return liens.some(e => e.vers === parent.de) ? 3 : 2;
+  const valeur = stade(numero);
+  return valeur === 1 ? 1 : valeur === 2 ? 2 : 3;
 }

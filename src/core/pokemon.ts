@@ -27,7 +27,14 @@ export type Pokemon = {
 
 export type FichierPokemon = { version: number; pokemon: Pokemon[] };
 
-export function chargerPokemon(fichier: FichierPokemon = donnees) {
+let catalogueParDefaut: ReturnType<typeof construireCatalogue> | undefined;
+
+/** Sans argument : le catalogue du jeu, construit une seule fois. */
+export function chargerPokemon(fichier?: FichierPokemon) {
+  return fichier === undefined ? (catalogueParDefaut ??= construireCatalogue(donnees)) : construireCatalogue(fichier);
+}
+
+function construireCatalogue(fichier: FichierPokemon) {
   if (!Number.isInteger(fichier.version) || fichier.version <= 0 || !Array.isArray(fichier.pokemon)) {
     throw new Error('Fichier Pokémon invalide');
   }

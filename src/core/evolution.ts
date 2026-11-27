@@ -13,7 +13,11 @@ export function chargerEvolutions(fichier: Evolutions = donnees): Evolutions {
 }
 
 const catalogue = chargerEvolutions();
-const origines = new Map([...catalogue.niveau, ...catalogue.pierre].map(ligne => [ligne.vers, ligne.de]));
+export function construireOrigines(evolutions: Evolutions): Map<number, number> {
+  return new Map([...evolutions.niveau, ...evolutions.pierre].map(ligne => [ligne.vers, ligne.de]));
+}
+
+const origines = construireOrigines(catalogue);
 
 export function formeDeBase(numero: number): number {
   const origine = origines.get(numero);
@@ -43,9 +47,8 @@ export function evolutionsDirectes(numero: number): number[] {
 }
 
 export function stade(numero: number): number {
-  const origine = catalogue.niveau.find((ligne) => ligne.vers === numero)
-    ?? catalogue.pierre.find((ligne) => ligne.vers === numero);
-  return origine ? stade(origine.de) + 1 : 1;
+  const origine = origines.get(numero);
+  return origine === undefined ? 1 : stade(origine) + 1;
 }
 
 export function peutEvoluer(numero: number): boolean {

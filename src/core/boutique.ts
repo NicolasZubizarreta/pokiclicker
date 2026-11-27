@@ -45,7 +45,11 @@ export function accesCentre(monde: MondeCentre, etat: EtatMonde): ResultatCondit
 
 export function objetsDuCentre(objets: readonly Objet[], monde: MondeCentre, etat: EtatMonde): Objet[] {
   if (!accesCentre(monde, etat).ok) return [];
-  return reglages.centre.objets.map(id => objets.find(objet => objet.id === id)!);
+  return reglages.centre.objets.map(id => {
+    const objet = objets.find(objet => objet.id === id);
+    if (!objet) throw new Error(`Objet du centre manquant : ${id}`);
+    return objet;
+  });
 }
 
 export function objetsDuShop(objets: readonly Objet[], monde: MondeBoutique, etat: EtatMonde): Objet[] {
@@ -77,7 +81,8 @@ export function acheter<R extends RegionBoutique>(region: R, objet: Objet, quant
   const cout = prix * quantite;
   if (region.argent < cout) return { ok: false, raison: "Pas assez d'argent." };
   if (objet.type === 'consommable') {
-    const cle = objet.inventaire!;
+    const cle = objet.inventaire;
+    if (cle == null) throw new Error(`Clé d’inventaire manquante pour l’objet : ${objet.id}`);
     return { ok: true, region: { ...region, argent: region.argent - cout,
       inventaire: { ...region.inventaire, [cle]: (region.inventaire[cle] ?? 0) + quantite } } };
   }

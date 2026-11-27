@@ -62,11 +62,13 @@ export function acheterAuCasino<R extends RegionBoutiqueCasino>(region: R, id: s
   alea: Alea, genererId: () => string): Resultat<R, { numero?: number }> {
   const article = casino.boutique.find(o => o.key === id);
   if (!article) return { ok: false, raison: 'Objet inconnu.' };
-  const ligne = objetsDuCasino(region).find(o => o.id === id)!;
+  const ligne = objetsDuCasino(region).find(o => o.id === id);
+  if (!ligne) throw new Error(`Article du casino manquant : ${id}`);
   if (ligne.raison !== null) return { ok: false, raison: ligne.raison };
   const copie = { ...region, jetons: region.jetons - prixDe(region, article) };
   if (article.type === 'pokemon') {
-    const numero = article.id!;
+    const numero = article.id;
+    if (numero == null) throw new Error(`Numéro de Pokémon manquant pour l’article : ${id}`);
     const sexe = tirerSexe(numero, alea);
     const pokemon: PokemonPossede = {
       uid: genererId(), numero, niveau: 25, shiny: false, sexe, xp: 0, bonheur: 0,
@@ -80,9 +82,12 @@ export function acheterAuCasino<R extends RegionBoutiqueCasino>(region: R, id: s
     return { ok: true, region: { ...copie, ameliorations: [...region.ameliorations, article.key] },
       message: casino.messages.achat.replace('{nom}', article.name) };
   }
-  const cle = objets.find(o => o.id === article.itemKey)!.inventaire!;
+  const objet = objets.find(o => o.id === article.itemKey);
+  if (!objet) throw new Error(`Objet du casino manquant : ${article.itemKey}`);
+  const cle = objet.inventaire;
+  if (cle == null) throw new Error(`Clé d’inventaire manquante pour l’objet : ${objet.id}`);
   return { ok: true, region: { ...copie, inventaire: { ...region.inventaire, [cle]: (region.inventaire[cle] ?? 0) + 1 } },
-    message: casino.messages.achat.replace('{nom}', objets.find(o => o.id === article.itemKey)!.nom) };
+    message: casino.messages.achat.replace('{nom}', objet.nom) };
 }
 
 export function accesCasino(monde: Pick<ReturnType<typeof chargerMonde>, 'lieu'>, etat: EtatMonde): ResultatCondition {
