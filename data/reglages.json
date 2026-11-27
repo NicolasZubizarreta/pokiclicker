@@ -208,7 +208,7 @@
   "delais": {
     "ennemiSuivantMs": 2000,
     "remplacements": [ { "cle": "objet:bicycle", "ms": 500 }, { "cle": "objet:runningShoes", "ms": 1000 } ],
-    "reducteurs": [ { "cle": "badge:terre", "diviseur": 1.2 }, { "cle": "jalon:50", "x": 0.9 } ]
+    "reducteurs": [ { "cle": "badge:terre", "diviseur": 1.2 }, { "cle": "jalon:50", "diviseur": 1.2 } ]
   },
   "degats": {
     "calciumMax": 10,

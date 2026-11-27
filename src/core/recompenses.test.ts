@@ -126,7 +126,7 @@ describe('Délai avant l’ennemi suivant', () => {
     {
       nom: 'avec Bicyclette, Terre et jalon 50',
       actifs: ['jalon:50', 'badge:terre', 'objet:bicycle'],
-      ms: Math.floor(Math.floor(500 / 1.2) * 0.9),
+      ms: Math.floor(Math.floor(500 / 1.2) / 1.2),
     },
   ])('calcule le délai $nom', ({ actifs, ms }) => {
     expect(delaiEnnemiSuivant(actifs)).toBe(ms);

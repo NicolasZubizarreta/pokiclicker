@@ -39,12 +39,6 @@ describe('clés des bonus, y compris les nouveaux blocs', () => {
   }
 });
 
-// Écart connu, non corrigé : « +20 % » annoncé au jalon 50, mais le délai réel n'est multiplié que par 0,9 (+11,1 %).
-// Les deux valeurs sont figées : toute autre dérive, comme la correction de l'écart, fait échouer le test.
-const ecartsConnus: Partial<Record<string, { annonce: number; applique: number }>> = {
-  'jalon:50': { annonce: 1.2, applique: 1 / 0.9 },
-};
-
 describe('textes des badges et jalons', () => {
   for (const source of [
     ...badges.map(badge => ({ cle: `badge:${badge.id}`, ...badge, recompense: {} })),
@@ -70,11 +64,9 @@ describe('textes des badges et jalons', () => {
           expect(donnees.combat.shiny.find(bonus => bonus.cle === `objet:${objet}`)?.x).toBeCloseTo(attendus[0]!);
           expect(donnees.pension.bonusShiny.find(bonus => bonus.cle === `objet:${objet}`)?.x).toBeCloseTo(attendus[1]!);
         } else {
-          const ecart = ecartsConnus[source.cle];
-          if (ecart) expect(attendus).toEqual([ecart.annonce]);
           for (const effet of effets) {
             const facteur = effet.diviseur ?? (effet.chemin.startsWith('delais.') ? 1 / effet.x! : effet.x!);
-            expect(facteur, effet.chemin).toBeCloseTo(ecart?.applique ?? attendus[0]!);
+            expect(facteur, effet.chemin).toBeCloseTo(attendus[0]!);
           }
         }
       } else if (recompense.argent !== undefined) {
