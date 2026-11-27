@@ -1,3 +1,4 @@
+import messages from '../../data/messages.json';
 import type { ResultatEquipe } from './equipe';
 import { reglages } from './reglages';
 import type { DonneesRegion } from './sauvegarde-types';
@@ -22,7 +23,7 @@ export function utiliserTemporise(region: DonneesRegion, id: string): ResultatOb
   const effet = effets.find(([cle]) => cle === id)?.[1];
   if (!effet) return { ok: false, raison: 'Objet invalide !' };
   const stock = region.inventaire[id] ?? 0;
-  if (stock <= 0) return { ok: false, raison: 'Quantité invalide.' };
+  if (stock <= 0) return { ok: false, raison: messages.objets.quantiteInvalide };
   return {
     ok: true, message: effet.message,
     region: {
@@ -38,7 +39,7 @@ export function utiliserTemporise(region: DonneesRegion, id: string): ResultatOb
 
 export function refusPoupee(region: DonneesRegion, zoneId: string): string | undefined {
   if (estZoneDeLigue(zoneId) || !region.bossVaincus.includes(zoneId)) return 'Boss non vaincu !';
-  if ((region.inventaire.pokeDoll ?? 0) <= 0) return 'Quantité invalide.';
+  if ((region.inventaire.pokeDoll ?? 0) <= 0) return messages.objets.quantiteInvalide;
 }
 
 export function utiliserPoupee(region: DonneesRegion, zoneId: string): ResultatObjet {

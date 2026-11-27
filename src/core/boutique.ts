@@ -1,3 +1,4 @@
+import messages from '../../data/messages.json';
 import donnees from '../../data/objets.json';
 import { evaluer } from './conditions';
 import type { EtatMonde, ResultatCondition } from './conditions';
@@ -73,13 +74,13 @@ export function quantiteMaximale(prix: number, argent: number): number {
 export function acheter<R extends RegionBoutique>(region: R, objet: Objet, quantite: number, prix: number): ResultatAchat<R> {
   if (!Number.isInteger(quantite) || quantite < 1 || quantite > reglages.boutique.quantiteMax
     || (objet.type === 'amelioration' && quantite !== 1)) {
-    return { ok: false, raison: 'Quantité invalide.' };
+    return { ok: false, raison: messages.objets.quantiteInvalide };
   }
   if (objet.type === 'amelioration' && region.ameliorations.includes(objet.id)) {
     return { ok: false, raison: 'Déjà possédé.' };
   }
   const cout = prix * quantite;
-  if (region.argent < cout) return { ok: false, raison: "Pas assez d'argent." };
+  if (region.argent < cout) return { ok: false, raison: messages.argent.insuffisant };
   if (objet.type === 'consommable') {
     const cle = objet.inventaire;
     if (cle == null) throw new Error(`Clé d’inventaire manquante pour l’objet : ${objet.id}`);

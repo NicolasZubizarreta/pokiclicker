@@ -1,4 +1,4 @@
-import type { Pokemon } from './pokemon';
+import { chargerPokemon, type Pokemon } from './pokemon';
 import type { DonneesRegion } from './sauvegarde-types';
 
 export function ajouterAuxVus(vus: readonly number[], numero: number): readonly number[] {
@@ -25,7 +25,7 @@ export function completerPokedex(pokedex: readonly number[], region: DonneesRegi
   let resultat = pokedex;
   for (const pokemon of [...region.equipe, ...region.pc, ...region.pension.parents]) {
     if (pokemon.oeuf === undefined && Number.isInteger(pokemon.numero)
-      && pokemon.numero >= 1 && pokemon.numero <= 151) {
+      && pokemon.numero >= 1 && pokemon.numero <= chargerPokemon().liste.length) {
       resultat = ajouterAuPokedex(resultat, pokemon.numero);
     }
   }

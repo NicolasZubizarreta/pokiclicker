@@ -1,3 +1,4 @@
+import messages from '../../data/messages.json';
 import { ajouterArgent } from './plafonds';
 import type { ResultatCondition } from './conditions';
 import { calculerOr, type Victoire } from './recompenses';
@@ -41,10 +42,10 @@ export function verifierLancer(
   if (etat.captureEnCours) return { ok: false, raison: 'Une capture est déjà en cours.' };
   const balles = reglages.capture.balles;
   if (!balles.some((balle) => (inventaire[balle.cle] ?? 0) > 0)) {
-    return { ok: false, raison: "Tu n'as aucune balle." };
+    return { ok: false, raison: messages.capture.aucuneBalle };
   }
   const balle = balles.find((entree) => entree.cle === cle);
-  if (!balle) return { ok: false, raison: "Tu n'as aucune balle." };
+  if (!balle) return { ok: false, raison: messages.capture.aucuneBalle };
   if (!((inventaire[cle] ?? 0) > 0)) return { ok: false, raison: `Tu n'as plus de ${balle.nom}.` };
   return { ok: true };
 }

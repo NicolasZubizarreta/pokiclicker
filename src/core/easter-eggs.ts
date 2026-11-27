@@ -1,4 +1,5 @@
 import donnees from '../../data/easter-eggs.json';
+import { chargerPokemon } from './pokemon';
 import { stade } from './evolution';
 
 type Effet = 'retourne' | 'arc-en-ciel' | 'caca' | 'photo' | 'missingno';
@@ -38,7 +39,7 @@ export function photosDe(surnom?: string): readonly string[] | null {
   return entree?.assets ?? null;
 }
 export function stadeEvolution(numero: number): 1 | 2 | 3 {
-  if (!Number.isInteger(numero) || numero < 1 || numero > 151) throw new Error('Numéro de Pokémon invalide.');
+  if (!Number.isInteger(numero) || numero < 1 || numero > chargerPokemon().liste.length) throw new Error('Numéro de Pokémon invalide.');
   const valeur = stade(numero);
   return valeur === 1 ? 1 : valeur === 2 ? 2 : 3;
 }

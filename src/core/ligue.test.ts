@@ -37,6 +37,22 @@ describe('Ligue', () => {
     expect(() => chargerLigue(fichier, zone)).toThrow(/^Ligue invalide : /);
   });
 
+  it('garde les validations de taille pour une zone et un fichier divergents', () => {
+    const courte = { ...zone, etapes: zone.etapes - 2, adversaires: zone.adversaires!.slice(2) };
+    expect(() => chargerLigue(donnees, courte)).toThrow('Ligue invalide : rencontres de la zone incompatibles.');
+    expect(() => chargerLigue({ ...donnees, combats: donnees.combats.slice(2) }, courte))
+      .toThrow('Ligue invalide : 10 combats attendus.');
+    expect(() => chargerLigue({ ...donnees, dresseurs: donnees.dresseurs.slice(1) }, zone))
+      .toThrow('Ligue invalide : 5 dresseurs attendus.');
+  });
+
+  it('revalide les starters et refuse les doublons', () => {
+    expect(chargerLigue(donnees, zone)).toEqual(donnees);
+    expect(chargerLigue(donnees, zone)).toEqual(donnees);
+    expect(() => chargerLigue({ ...donnees, counter: donnees.counter.map(c => ({ ...c, starter: 1 })) }, zone))
+      .toThrow('Ligue invalide : counter invalide.');
+  });
+
   it.each(references.counter)('reproduit le counter V1 du starter $starterId', (cas) => {
     const avant = structuredClone(zone);
     const derivee = zoneDeLigue(zone, cas.starterId);

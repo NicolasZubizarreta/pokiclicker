@@ -230,7 +230,7 @@ Doublons, découpage de store.ts, EcranCombat, CarteKanto, PagePC, serveur. Él�
 ### Critères d'acceptation
 - [x] `Q-core-01` `validerForme` existe en deux variantes divergentes (effort S)
 - [ ] `Q-core-02` Validateurs primitifs recopiés dans cinq modules (effort M) (fait pour évènements, scènes, tutoriels et objectifs via validation-donnees.ts ; sauvegarde-validation.ts reporté à la refonte de sauvegarde)
-- [ ] `Q-core-03` Constantes de règles dupliquées entre code et données (effort M)
+- [x] `Q-core-03` Constantes de règles dupliquées entre code et données (effort M)
 - [ ] `Q-core-04` Clés d'objets en dur dans le code (effort M)
 - [ ] `Q-core-05` Singleton `kanto` et `'kanto'` en dur : le cœur ne gère pas plusieurs régions (effort L)
 - [x] `Q-core-06` Le cœur « pur » dépend de Vite (`import.meta.glob`) (effort M)
@@ -262,7 +262,7 @@ Doublons, découpage de store.ts, EcranCombat, CarteKanto, PagePC, serveur. Él�
 - [ ] `Q-core-16` Champs optionnels hérités de versions anciennes, d'où des `?? []` partout (effort M)
 - [x] `Q-core-21` Logique d'évolution reconstruite dans trois modules (effort S)
 - [x] `Q-core-22` `chargerPokemon()` appelé dans dix modules du cœur (effort S)
-- [ ] `Q-core-23` Textes du jeu en dur dans le cœur, dont certains dupliqués (effort M)
+- [ ] `Q-core-23` Textes du jeu en dur dans le cœur, dont certains dupliqués (effort M) (les messages écrits en double sont dans data/messages.json ; messages uniques, statistiques et sauvegarde non touchés)
 - [ ] `Q-core-24` Descriptions de bonus dupliquées en texte libre (effort M) (un test vérifie la concordance textes/multiplicateurs ; textes toujours écrits à la main ; écart connu : jalon 50 annonce « Apparition +20% » alors que le délai est multiplié par 0,9, soit +11 % de vitesse, donnée non corrigée)
 - [ ] `Q-core-35` Aucune évolutivité pour un type de combat ou une région supplémentaire (effort L)
 - [ ] `Q-uia-10` `BarreLaterale` et `Navigation` dupliquées (effort M)

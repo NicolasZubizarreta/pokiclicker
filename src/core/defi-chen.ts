@@ -1,4 +1,6 @@
 import donnees from '../../data/defi-chen.json';
+import { chargerPokemon } from './pokemon';
+import { STARTERS } from './starter';
 import type { Zone } from './monde';
 import { kanto } from './regions';
 import { reglages } from './reglages';
@@ -19,15 +21,15 @@ export function chargerDefiChen(fichier: unknown): FichierDefiChen {
   verifier(Array.isArray(defi.combats) && defi.combats.length === 6, '6 combats attendus.');
   defi.combats.forEach((combat, i) => {
     verifier(combat && combat.etape === i + 1 && Number.isInteger(combat.pokemon)
-      && combat.pokemon > 0 && combat.pokemon <= 151 && combat.niveau === 100
+      && combat.pokemon > 0 && combat.pokemon <= chargerPokemon().liste.length && combat.niveau === reglages.recompenses.niveauMax
       && combat.capture === 0 && combat.minuteurMs === reglages.combat.minuteurBossMs
       && typeof combat.nom === 'string' && combat.nom.length > 0, 'combat invalide.');
   });
   verifier(Array.isArray(defi.counter) && defi.counter.length === 4, '4 counters attendus.');
-  const starters = new Set<number | null>([1, 4, 7, null]);
+  const starters = new Set<number | null>([...STARTERS, null]);
   defi.counter.forEach(counter => {
     verifier(counter && starters.delete(counter.starter) && Number.isInteger(counter.pokemon)
-      && counter.pokemon > 0 && counter.pokemon <= 151
+      && counter.pokemon > 0 && counter.pokemon <= chargerPokemon().liste.length
       && typeof counter.nom === 'string' && counter.nom.length > 0, 'counter invalide.');
   });
   verifier(defi.messages && typeof defi.messages.echec === 'string' && defi.messages.echec.length > 0,
@@ -49,7 +51,7 @@ const defi = chargerDefiChen(donnees);
 
 export function peutLancer(region: Pick<DonneesRegion, 'ligueGagnee' | 'drapeaux'>,
   especes: number, finPokedexVue: boolean): boolean {
-  return region.ligueGagnee >= 1 && finPokedexVue && especes >= 151
+  return region.ligueGagnee >= 1 && finPokedexVue && especes >= chargerPokemon().liste.length
     && !region.drapeaux.includes('defi-chen-gagne');
 }
 
@@ -63,7 +65,7 @@ export function zoneDuDefi(starterId: number | null, victoires = 0): Zone {
   const combats = defi.combats.map(combat => ({ ...combat,
     ...(combat.etape === 5 ? { pokemon: counter.pokemon, nom: counter.nom } : {}) }));
   return { id: 'kanto.labo', nom: labo.nom, decor: labo.decor, ancienId: labo.ancienId,
-    type: 'ligue', niveaux: [100, 100], etapes: combats.length, multiplicateurPv: defi.multiplicateurPv * facteurPvDefi(victoires),
+    type: 'ligue', niveaux: [reglages.recompenses.niveauMax, reglages.recompenses.niveauMax], etapes: combats.length, multiplicateurPv: defi.multiplicateurPv * facteurPvDefi(victoires),
     sauvages: [], adversaires: combats.slice(0, -1), boss: combats[combats.length - 1]!,
     liens: [{ vers: labo.depuis }] };
 }

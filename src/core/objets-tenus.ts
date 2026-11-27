@@ -1,3 +1,4 @@
+import messages from '../../data/messages.json';
 import donnees from '../../data/objets-tenus.json';
 import type { ResultatEquipe } from './equipe';
 import { chargerPokemon } from './pokemon';
@@ -59,7 +60,7 @@ const modifier = (region: DonneesRegion, uid: string, changer: (p: PokemonPossed
 export function donnerObjetTenu(region: DonneesRegion, uid: string, id: string): Retour {
   const pokemon = trouver(region, uid);
   const objet = objetTenu(id);
-  if (!pokemon || pokemon.oeuf) return refus('Pokémon invalide !');
+  if (!pokemon || pokemon.oeuf) return refus(messages.pokemon.invalide);
   if (!objet) return refus('Objet inconnu !');
   if (pokemon.pierreEternelle) return refus('La Pierre Stase est déjà tenue !');
   if (pokemon.objetTenu) return refus('Retire d’abord l’objet tenu !');
@@ -80,7 +81,7 @@ export function donnerObjetTenu(region: DonneesRegion, uid: string, id: string):
 export function acheterObjetTenu(region: DonneesRegion, id: string, quantite: number): Retour {
   const objet = objetTenu(id);
   if (!objet) return refus('Objet inconnu !');
-  if (!Number.isInteger(quantite) || quantite < 1 || quantite > reglages.boutique.quantiteMax) return refus('Quantité invalide.');
+  if (!Number.isInteger(quantite) || quantite < 1 || quantite > reglages.boutique.quantiteMax) return refus(messages.objets.quantiteInvalide);
   const cout = objets.prix * quantite;
   if (region.argent < cout) return refus('Pas assez d’argent !');
   return {
@@ -93,11 +94,11 @@ export function acheterObjetTenu(region: DonneesRegion, id: string, quantite: nu
 /** Retire l'objet : il retourne dans l'inventaire, rien n'est perdu ni remboursé. */
 export function retirerObjetTenu(region: DonneesRegion, uid: string): Retour {
   const pokemon = trouver(region, uid);
-  if (!pokemon) return refus('Pokémon invalide !');
+  if (!pokemon) return refus(messages.pokemon.invalide);
   if (!pokemon.objetTenu) return refus('Aucun objet à retirer !');
   const cle = cleStock(pokemon.objetTenu);
   return {
-    ok: true, message: 'Objet retiré !',
+    ok: true, message: messages.objets.retire,
     region: {
       ...region,
       inventaire: { ...region.inventaire, [cle]: (region.inventaire[cle] ?? 0) + 1 },

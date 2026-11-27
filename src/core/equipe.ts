@@ -1,3 +1,4 @@
+import messages from '../../data/messages.json';
 import { reglages } from './reglages';
 import type { DonneesRegion, PokemonPossede } from './sauvegarde-types';
 import { cleStock, facteurObjetTenuDe } from './objets-tenus';
@@ -9,7 +10,7 @@ export type ResultatEquipe =
 
 const dernier = "C'est ton dernier Pokémon : garde-le dans l'équipe.";
 const actif = "Il faut au moins 1 Pokémon actif dans l'équipe.";
-const absent = { ok: false, raison: 'Ce Pokémon est introuvable.' } as const;
+const absent = { ok: false, raison: messages.pokemon.introuvable } as const;
 const refusFavori = (pokemon: PokemonPossede) => pokemon.favori
   ? { ok: false, raison: "Les favoris ne se relâchent pas : retire d'abord le favori." } as const : undefined;
 

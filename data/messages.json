@@ -1,0 +1,20 @@
+{
+  "pokemon": {
+    "invalide": "Pokémon invalide !",
+    "introuvable": "Ce Pokémon est introuvable."
+  },
+  "objets": {
+    "quantiteInvalide": "Quantité invalide.",
+    "pierreStaseEquipee": "Pierre Stase équipée !",
+    "retire": "Objet retiré !"
+  },
+  "argent": {
+    "insuffisant": "Pas assez d'argent."
+  },
+  "capture": {
+    "aucuneBalle": "Tu n'as aucune balle."
+  },
+  "equipes": {
+    "emplacementIntrouvable": "Cet emplacement est introuvable."
+  }
+}

@@ -2,11 +2,12 @@ import { commandeCourante, type CatalogueEvenements, type Commande, type MembreE
 import type { Zone } from './monde';
 import { chargerPokemon } from './pokemon';
 import type { DonneesRegion } from './sauvegarde-types';
+import { STARTERS, type Starter } from './starter';
 
 type Combat = Extract<Commande, { type: 'combat' }>;
 
 function equipeDe(commande: Combat, starterId: number | null): MembreEquipe[] {
-  if ('equipes' in commande) return commande.equipes[starterId as 1 | 4 | 7] ?? commande.equipes[1];
+  if ('equipes' in commande) return commande.equipes[starterId as Starter] ?? commande.equipes[STARTERS[0]];
   return [{ pokemon: commande.pokemon, niveau: commande.niveau,
     nom: commande.nom ?? chargerPokemon().parNumero(commande.pokemon).nom }];
 }

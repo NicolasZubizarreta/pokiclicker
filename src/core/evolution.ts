@@ -1,3 +1,4 @@
+import messages from '../../data/messages.json';
 import donnees from '../../data/evolutions.json';
 import type { ResultatEquipe } from './equipe';
 import { noterObtention } from './dex';
@@ -81,7 +82,7 @@ function appliquer(region: DonneesRegion, pokemon: PokemonPossede, vers: number)
 
 export function evoluer(region: DonneesRegion, uid: string): ResultatEvolution {
   const pokemon = region.equipe.find((p) => p.uid === uid) ?? region.pc.find((p) => p.uid === uid);
-  if (!pokemon || pokemon.oeuf) return { ok: false, raison: 'Pokémon invalide !' };
+  if (!pokemon || pokemon.oeuf) return { ok: false, raison: messages.pokemon.invalide };
   if (pokemon.pierreEternelle) return { ok: false, raison: 'Évolution bloquée !' };
   const vers = evolutionDisponible(pokemon);
   if (vers === null) return { ok: false, raison: 'Évolution indisponible !' };
@@ -90,8 +91,8 @@ export function evoluer(region: DonneesRegion, uid: string): ResultatEvolution {
 
 export function evoluerParPierre(region: DonneesRegion, uid: string, pierre: string): ResultatEvolution {
   const pokemon = region.equipe.find((p) => p.uid === uid) ?? region.pc.find((p) => p.uid === uid);
-  if (!pokemon || pokemon.oeuf) return { ok: false, raison: 'Pokémon invalide !' };
-  if (pokemon.pierreEternelle) return { ok: false, raison: 'Pierre Stase équipée !' };
+  if (!pokemon || pokemon.oeuf) return { ok: false, raison: messages.pokemon.invalide };
+  if (pokemon.pierreEternelle) return { ok: false, raison: messages.objets.pierreStaseEquipee };
   const stock = region.inventaire[pierre] ?? 0;
   if (stock <= 0) return { ok: false, raison: 'Plus de pierre !' };
   const vers = evolutionParPierre(pokemon.numero, pierre);

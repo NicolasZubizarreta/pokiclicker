@@ -4,9 +4,13 @@ import { kanto } from './regions';
 import { reglages } from './reglages';
 import type { DonneesRegion } from './sauvegarde-types';
 import { zoneLiguePlus } from './ligue-plus';
+import { STARTERS } from './starter';
 
 export type FichierLigue = typeof donnees;
 type ZoneLigue = string | Pick<Zone, 'id' | 'type'>;
+
+const etapesLigue = kanto.zoneDeCombat(donnees.zone).etapes;
+const combatsParDresseur = 2;
 
 export function chargerLigue(fichier: unknown, zone: Zone): FichierLigue {
   function verifier(ok: unknown, raison: string): asserts ok {
@@ -16,10 +20,10 @@ export function chargerLigue(fichier: unknown, zone: Zone): FichierLigue {
   const ligue = fichier as FichierLigue;
   verifier(ligue.version === 1, 'version inconnue.');
   verifier(ligue.zone === zone.id && zone.type === 'ligue', 'zone incompatible.');
-  verifier(Array.isArray(ligue.combats) && ligue.combats.length === 10, '10 combats attendus.');
-  verifier(Array.isArray(ligue.dresseurs) && ligue.dresseurs.length === 5, '5 dresseurs attendus.');
+  verifier(Array.isArray(ligue.combats) && ligue.combats.length === etapesLigue, `${etapesLigue} combats attendus.`);
+  verifier(Array.isArray(ligue.dresseurs) && ligue.dresseurs.length === etapesLigue / combatsParDresseur, `${etapesLigue / combatsParDresseur} dresseurs attendus.`);
   verifier(Array.isArray(ligue.counter) && ligue.counter.length === 3, '3 counters attendus.');
-  verifier(zone.adversaires?.length === 9 && zone.etapes === 10, 'rencontres de la zone incompatibles.');
+  verifier(zone.adversaires?.length === etapesLigue - 1 && zone.etapes === etapesLigue, 'rencontres de la zone incompatibles.');
   const ids = new Set<string>();
   ligue.dresseurs.forEach(dresseur => {
     verifier(dresseur && typeof dresseur.id === 'string' && dresseur.id.length > 0
@@ -28,15 +32,15 @@ export function chargerLigue(fichier: unknown, zone: Zone): FichierLigue {
     ids.add(dresseur.id);
   });
   ligue.combats.forEach((combat, i) => {
-    const rencontre = i === 9 ? zone.boss : zone.adversaires?.[i];
+    const rencontre = i === zone.etapes - 1 ? zone.boss : zone.adversaires?.[i];
     verifier(combat && combat.etape === i + 1
-      && combat.dresseur === ligue.dresseurs[Math.floor(i / 2)]!.id, 'ordre des combats invalide.');
+      && combat.dresseur === ligue.dresseurs[Math.floor(i / combatsParDresseur)]!.id, 'ordre des combats invalide.');
     verifier(rencontre, `rencontre manquante pour la zone ${zone.id}, étape ${i + 1}.`);
     verifier(combat.pokemon === rencontre.pokemon && combat.niveau === rencontre.niveau
       && combat.nom === rencontre.nom, `combat ${i + 1} différent de la zone.`);
     verifier(combat.minuteurMs === reglages.combat.minuteurBossMs, 'minuteur incompatible.');
   });
-  const starters = new Set([1, 4, 7]);
+  const starters = new Set<number>(STARTERS);
   ligue.counter.forEach(counter => {
     verifier(counter && starters.delete(counter.starter)
       && Number.isInteger(counter.pokemon) && counter.pokemon > 0
@@ -93,7 +97,7 @@ export function messageDefaite(zone: ZoneLigue, etape: number): string | null {
 
 export function nomAdversaire(zone: Zone, etape: number): string | null {
   const combat = combatDe(zone, etape);
-  return combat ? etape === 10 ? zone.boss.nom : combat.nom : null;
+  return combat ? etape === etapesLigue ? zone.boss.nom : combat.nom : null;
 }
 
 export function enregistrerVictoireLigue(region: DonneesRegion): DonneesRegion {

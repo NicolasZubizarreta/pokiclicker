@@ -1,3 +1,4 @@
+import messages from '../../data/messages.json';
 import { evaluer } from './conditions';
 import type { EtatMonde } from './conditions';
 import { formeDeBase } from './evolution';
@@ -18,7 +19,7 @@ const pension = reglages.pension;
 type ResultatRetrait =
   | { ok: true; region: DonneesRegion; destination: 'equipe' | 'pc'; numero: number }
   | { ok: false; raison: string };
-const absent = { ok: false, raison: 'Ce Pokémon est introuvable.' } as const;
+const absent = { ok: false, raison: messages.pokemon.introuvable } as const;
 
 export function deposerParent(region: DonneesRegion, uid: string): ResultatEquipe {
   if (region.pension.parents.length >= 2) return { ok: false, raison: pension.messages.pleine };
@@ -59,7 +60,7 @@ export function prixEmplacementOeuf(region: DonneesRegion): number | null {
 export function acheterEmplacementOeuf(region: DonneesRegion): ResultatEquipe {
   const prix = prixEmplacementOeuf(region);
   if (prix === null) return { ok: false, raison: pension.messages.pleine };
-  if (region.argent < prix) return { ok: false, raison: "Pas assez d'argent." };
+  if (region.argent < prix) return { ok: false, raison: messages.argent.insuffisant };
   return { ok: true, region: { ...region, argent: region.argent - prix,
     pension: { ...region.pension, emplacementsOeuf: region.pension.emplacementsOeuf + 1 },
   } };

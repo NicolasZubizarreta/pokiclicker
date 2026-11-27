@@ -27,6 +27,13 @@ describe('Défi de Chen', () => {
     expect(() => chargerDefiChen(fichier)).toThrow(/^Défi de Chen invalide : /);
   });
 
+  it('revalide les starters et refuse les doublons', () => {
+    expect(chargerDefiChen(donnees)).toEqual(donnees);
+    expect(chargerDefiChen(donnees)).toEqual(donnees);
+    expect(() => chargerDefiChen({ ...donnees, counter: donnees.counter.map(c => ({ ...c, starter: null })) }))
+      .toThrow('Défi de Chen invalide : counter invalide.');
+  });
+
   it.each(reference.rosters)('reproduit les six combats V1 du starter $starter', cas => {
     const zone = zoneDuDefi(cas.starter);
     expect(zone).toMatchObject({ id: 'kanto.labo', etapes: 6, ancienId: -2 });

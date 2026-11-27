@@ -1,3 +1,4 @@
+import messages from '../../data/messages.json';
 import { echanger, envoyerAuPc, placerDansEquipe, type ResultatEquipe } from './equipe';
 import { chargerPokemon } from './pokemon';
 import { reglages } from './reglages';
@@ -31,14 +32,14 @@ function messageApplication(emplacement: number, region: DonneesRegion, absents:
 }
 
 export function enregistrerEquipeCourante(region: DonneesRegion, emplacement: number): Resultat {
-  if (!emplacementValide(emplacement)) return { ok: false, raison: 'Cet emplacement est introuvable.' };
+  if (!emplacementValide(emplacement)) return { ok: false, raison: messages.equipes.emplacementIntrouvable };
   const uids = region.equipe.filter(p => !p.oeuf).map(p => p.uid);
   if (!uids.length) return { ok: false, raison: 'Ton équipe ne contient aucun Pokémon hors œuf.' };
   return { ok: true, region: { ...region, suivi: enregistrerEquipe(lireSuivi(region), emplacement, uids) } };
 }
 
 export function appliquerEquipeEnregistree(region: DonneesRegion, emplacement: number): Resultat {
-  if (!emplacementValide(emplacement)) return { ok: false, raison: 'Cet emplacement est introuvable.' };
+  if (!emplacementValide(emplacement)) return { ok: false, raison: messages.equipes.emplacementIntrouvable };
   const uids = lireSuivi(region).equipes[emplacement];
   if (!uids?.length) return { ok: false, raison: 'Aucune équipe enregistrée ici.' };
   const disponibles = new Map([...region.equipe, ...region.pc].filter(p => !p.oeuf).map(p => [p.uid, p]));
