@@ -6,13 +6,13 @@ import { ApercuBoss } from './ApercuBoss';
 
 // `etape` est null hors d'une zone de combat (labo, Bourg Palette) : la ligne ne garde alors que le titre et les boutons,
 // et « Suivant » nomme la zone où il mène. Sans destination, le bouton n'est pas affiché.
-type Props = { nom?: string; etape: number | null; precedente: Destination | null; suivante: Destination | null; aller(zoneId: string): void };
+type Props = { nom?: string; etape: number | null; etapes?: number; precedente: Destination | null; suivante: Destination | null; aller(zoneId: string): void };
 
 function Chevron() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>;
 }
 
-export function ZoneLigne({ nom, etape, precedente, suivante, aller }: Props) {
+export function ZoneLigne({ nom, etape, etapes = reglages.combat.etapeBoss, precedente, suivante, aller }: Props) {
   const [raison, annoncer] = useState<string | null>(null);
   const minuterie = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(minuterie.current), []);
@@ -39,14 +39,14 @@ export function ZoneLigne({ nom, etape, precedente, suivante, aller }: Props) {
       <div className="zone-etapes">
         {etape !== null && <>
           <div className="zone-marques">
-            {Array.from({ length: 10 }, (_, index) => {
+            {Array.from({ length: etapes }, (_, index) => {
               const numero = index + 1;
-              const marque = <span aria-hidden="true" className={`zone-marque${numero < etape ? ' zone-marque-passee' : ''}${numero === etape ? ' zone-marque-courante' : ''}${numero === 10 ? ' zone-marque-boss' : ''}`} />;
-              return numero === 10 ? <ApercuBoss key={numero}>{marque}</ApercuBoss> : <Fragment key={numero}>{marque}</Fragment>;
+              const marque = <span aria-hidden="true" className={`zone-marque${numero < etape ? ' zone-marque-passee' : ''}${numero === etape ? ' zone-marque-courante' : ''}${numero === etapes ? ' zone-marque-boss' : ''}`} />;
+              return numero === etapes ? <ApercuBoss key={numero}>{marque}</ApercuBoss> : <Fragment key={numero}>{marque}</Fragment>;
             })}
           </div>
-          <span className="zone-etape-texte text-sm text-texte-doux">{etape}/10</span>
-          <span className="sr-only">Étape {etape} sur 10</span>
+          <span className="zone-etape-texte text-sm text-texte-doux">{etape}/{etapes}</span>
+          <span className="sr-only">Étape {etape} sur {etapes}</span>
         </>}
       </div>
       {suivante && <button type="button" className="zone-nav zone-nav-suivante" data-guide="zone-suivante" aria-label={`Suivant : ${suivante.nom}`} aria-disabled={!suivante.ouverte} onClick={() => naviguer(suivante)}>

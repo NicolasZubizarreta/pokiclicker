@@ -25,7 +25,7 @@ export function CombatPC({ store, cadre, ouvrirPension, aller }: { store: StoreJ
   return <div ref={cadre} className="combat-pc">
     <h1 className="sr-only">{lieu?.nom}</h1>
     <div className="combat-pc-gauche">
-      <ZoneLigne nom={lieu?.nom} etape={zone ? etape : null} precedente={zonePrecedente} suivante={zoneSuivante} aller={allerVers} />
+      <ZoneLigne nom={lieu?.nom} etape={zone ? etape : null} etapes={zone?.etapes} precedente={zonePrecedente} suivante={zoneSuivante} aller={allerVers} />
       <div className="scene-boite"><SceneCombat store={store} ouvrirPension={ouvrirPension} aller={aller} /></div>
       <CommandesCombat store={store} />
     </div>

@@ -130,7 +130,7 @@ export function PagePlus({ ouvrirPC, ouvrirMonde, ouvrirCasino, ouvrirPension, o
           <button type="button" onClick={() => choisir(null)}
             className="min-h-11 bg-surface-2 px-4 py-2 hover:bg-selection">Retour au menu</button>
           <h1 tabIndex={-1} className="font-titre text-2xl font-semibold">Badges</h1>
-          <span className="plaque">{progression.obtenus} / 8</span>
+          <span className="plaque">{progression.obtenus} / {progression.total}</span>
           </header>
           <BoiteBadges badges={progression.badges} />
         </section>
@@ -150,7 +150,7 @@ export function PagePlus({ ouvrirPC, ouvrirMonde, ouvrirCasino, ouvrirPension, o
             {telephone && etatSynchro && estProbleme(etatSynchro) && <p role="status"><EtatSynchronisation etat={etatSynchro} /></p>}
             {!telephone && <dl className="menu-pc-infos">
               <dt>Région</dt><dd>Kanto</dd><dt>Zone</dt><dd>{lieu?.nom ?? 'Kanto'}</dd>
-              <dt>Pokédex</dt><dd>{`${nombre} / 151`}</dd><dt>Badges</dt><dd>{`${progression.obtenus} / 8`}</dd>
+              <dt>Pokédex</dt><dd>{`${nombre} / ${total}`}</dd><dt>Badges</dt><dd>{`${progression.obtenus} / ${progression.total}`}</dd>
             </dl>}
             <button type="button" onClick={sauvegarder} disabled={sauvegarde === 'enCours' || retourEnCours}
               className="flex min-h-11 w-full items-center justify-center gap-4 bg-action p-4 text-action-texte">
