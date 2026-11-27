@@ -1,4 +1,5 @@
 import * as safari from '../core/safari';
+import { stable } from './stable';
 import { etatMondeDe, type DonneesRegion } from '../core/sauvegarde';
 
 /** Résultat d'une action du Parc Safari vu par l'interface : un message à afficher, et le bilan quand la visite se termine. */
@@ -26,5 +27,5 @@ export function afficherSafari(region: DonneesRegion, precedent: AffichageSafari
   const affichage: AffichageSafari = {
     acces: { ouvert: acces.ok, raison: acces.ok ? null : acces.raison ?? null }, prix: safari.prixEntreeSafari(), visite: safari.vueSafari(region),
   };
-  return JSON.stringify(affichage) === JSON.stringify(precedent) ? precedent! : affichage;
+  return stable(affichage, precedent);
 }

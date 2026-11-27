@@ -1,4 +1,5 @@
 import type { EtatCombat } from '../core/combat';
+import { stable } from './stable';
 import type { Zone } from '../core/monde';
 import { etatFauchage, restants } from '../core/objets-actifs';
 import { chargerPokemon } from '../core/pokemon';
@@ -13,7 +14,7 @@ export type FauchageAffiche = {
 export function afficherEffets(region: DonneesRegion,
   precedent: EffetsAffiches | null): EffetsAffiches {
   const effets = restants(region.chronos);
-  return JSON.stringify(effets) === JSON.stringify(precedent) ? precedent! : effets;
+  return stable(effets, precedent);
 }
 
 export function afficherFauchage(region: DonneesRegion, coeur: EtatCombat | null,
@@ -23,7 +24,7 @@ export function afficherFauchage(region: DonneesRegion, coeur: EtatCombat | null
     : coeur.attenteMs > 0 ? '' : null);
   const fauchage = { possede: etat.possede, disponible: raison === null, raison,
     rechargeS: etat.rechargeS, actif: coeur?.ennemi.fauche ?? false };
-  return JSON.stringify(fauchage) === JSON.stringify(precedent) ? precedent! : fauchage;
+  return stable(fauchage, precedent);
 }
 
 export function entreesRadar(zone: Zone, pokedex: readonly number[]) {

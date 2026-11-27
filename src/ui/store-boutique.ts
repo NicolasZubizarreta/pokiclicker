@@ -1,4 +1,5 @@
 import type { TypeObjetEquipe } from '../core/objets-equipe';
+import { stable } from './stable';
 import { accesCentre, accesSac, accesShop, chargerObjets, contenuSac, objetsDuCentre, objetsDuShop, prixObjet } from '../core/boutique';
 import { kanto } from '../core/regions';
 import { reglages } from '../core/reglages';
@@ -45,7 +46,7 @@ function afficherCatalogue(region: DonneesRegion, precedent: AffichageBoutique |
         stock: objet.inventaire ? region.inventaire[objet.inventaire] ?? 0 : 0,
         possede, unique: objet.type === 'amelioration', abordable: !possede && region.argent >= prix };
     }) };
-  return JSON.stringify(boutique) === JSON.stringify(precedent) ? precedent! : boutique;
+  return stable(boutique, precedent);
 }
 
 export function afficherSac(region: DonneesRegion, precedent: AffichageSac | null): AffichageSac {
@@ -63,5 +64,5 @@ export function afficherSac(region: DonneesRegion, precedent: AffichageSac | nul
         : direct.includes(objet.inventaire ?? '') ? 'direct'
         : pierresEvolution.has(objet.inventaire ?? '') ? 'pierre' : null,
     })) };
-  return JSON.stringify(sac) === JSON.stringify(precedent) ? precedent! : sac;
+  return stable(sac, precedent);
 }

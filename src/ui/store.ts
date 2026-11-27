@@ -1,4 +1,5 @@
 import { createStore } from 'zustand/vanilla';
+import { stable } from './stable';
 import { lireSuivi, noterCombat, noterEclosions, noterEvolution, noterRecordClic, noterDps, noterCadence, noterMannequin,
   enregistrerVictoireLigue as noterVictoireLigue, definirTitre, type Suivi } from '../core/suivi';
 import { enregistrerEquipeCourante, appliquerEquipeEnregistree } from '../core/equipes-enregistrees';
@@ -320,7 +321,7 @@ export function creerStoreJeu({ horloge, stockage, alea, genererId, evenements =
   const actualiserActifs = () => {
     if (!coeur) return;
     const actifs = actifsCourants(region);
-    if (JSON.stringify(actifs) !== JSON.stringify(coeur.actifs)) coeur = { ...coeur, actifs };
+    if (stable(actifs, coeur.actifs) !== coeur.actifs) coeur = { ...coeur, actifs };
   };
   const changerSkins = (action: Parameters<typeof persistance.changerSkins>[0]): string | null => {
     if (!initialise) return 'Le jeu n’est pas prêt.';
@@ -340,7 +341,7 @@ export function creerStoreJeu({ horloge, stockage, alea, genererId, evenements =
     if (precedent.diamants === actuel.diamants
       && precedent.succes.length === actuel.succes.length && precedent.succes.every((id, i) => id === actuel.succes[i])
       && precedent.skins.length === actuel.skins.length && precedent.skins.every((id, i) => id === actuel.skins[i])
-      && JSON.stringify(precedent.skinsEquipes) === JSON.stringify(actuel.skinsEquipes ?? {})) return;
+      && stable(actuel.skinsEquipes ?? {}, precedent.skinsEquipes) === precedent.skinsEquipes) return;
     store.setState({ compte: { diamants: actuel.diamants, succes: [...actuel.succes], skins: [...actuel.skins], skinsEquipes: { ...actuel.skinsEquipes } } });
   };
   const enregistrer = () => {
@@ -743,15 +744,15 @@ export function creerStoreJeu({ horloge, stockage, alea, genererId, evenements =
         ? { nom: persistance.nom, date: region.diplomeLe } : null,
       credits: region.drapeaux.includes('credits-disponibles') && !region.drapeaux.includes('credits-vus'),
     };
-    store.setState({ pantheon, tutosVus: region.tutosVus ?? [], eliminations: region.statistiques.eliminations, fin: JSON.stringify(fin) === JSON.stringify(precedent.fin) ? precedent.fin : fin,
+    store.setState({ pantheon, tutosVus: region.tutosVus ?? [], eliminations: region.statistiques.eliminations, fin: stable(fin, precedent.fin),
       lieu, zone: coeur?.zone ?? null, etape: region.etape, ennemi, pv: ennemi?.pv ?? 0,
       nomAdversaire: coeur ? evenement?.type === 'combat' && zoneDuCombat(evenements, region) === region.zoneId
         ? nomAdversaireEvenement(evenement, region.starterId, coeur.etape)
         : nomAdversaire(coeur.zone, coeur.etape) : null, ligueGagnee: region.ligueGagnee,
         liguePlus: { rang: rangActif(region), meilleur: meilleurRang(region), suivant: region.ligueGagnee >= 1 ? rangSuivantPossible(region) : 0, max: RANG_MAX_LIGUE_PLUS },
       objetsCles: region.objetsCles,
-      intro: JSON.stringify(intro) === JSON.stringify(precedent.intro) ? precedent.intro : intro,
-      evenement: JSON.stringify(evenement) === JSON.stringify(precedent.evenement) ? precedent.evenement : evenement,
+      intro: stable(intro, precedent.intro),
+      evenement: stable(evenement, precedent.evenement),
       progression: afficherProgression(region, pokedex),
       obtentionBadge: obtentionBadge ? { id: obtentionBadge.id,
         phase: phaseObtention(obtentionBadge.debutMs, tempsJeuMs) } : null,
@@ -760,8 +761,8 @@ export function creerStoreJeu({ horloge, stockage, alea, genererId, evenements =
       radar: region.ameliorations.includes('pokeradar'),
       capture: afficherCapture(coeur, region.inventaire, precedent.capture, preferences.balleChoisie ?? null),
       boutique: afficherBoutique(region, precedent.boutique), centre, sac,
-      stockObjetsTenus: JSON.stringify(stockObjetsTenus) === JSON.stringify(precedent.stockObjetsTenus) ? precedent.stockObjetsTenus : stockObjetsTenus,
-      centreVoisines: JSON.stringify(centreVoisines) === JSON.stringify(precedent.centreVoisines) ? precedent.centreVoisines : centreVoisines,
+      stockObjetsTenus: stable(stockObjetsTenus, precedent.stockObjetsTenus),
+      centreVoisines: stable(centreVoisines, precedent.centreVoisines),
       casino: afficherCasino(region, precedent.casino),
       safari: afficherSafari(region, precedent.safari),
       autoClic: precedent.autoClic.possede === region.ameliorations.includes('leftovers')
@@ -769,19 +770,19 @@ export function creerStoreJeu({ horloge, stockage, alea, genererId, evenements =
         : { possede: region.ameliorations.includes('leftovers'), actif: coeur?.autoClic ?? false },
       autoAttaque: preferences.autoAttaque, autoClicLie: preferences.autoClicLie, arretAuto: preferences.arretAuto,
       pc: region.pc, pokedex, vus, especesShiny: dex.especesShiny(region),
-      chen: JSON.stringify(chenCourant) === JSON.stringify(precedent.chen) ? precedent.chen : chenCourant,
-      blue: JSON.stringify(etatBlue(region)) === JSON.stringify(precedent.blue) ? precedent.blue : etatBlue(region),
-      pension: JSON.stringify(affichagePension) === JSON.stringify(precedent.pension) ? precedent.pension : affichagePension,
+      chen: stable(chenCourant, precedent.chen),
+      blue: stable(etatBlue(region), precedent.blue),
+      pension: stable(affichagePension, precedent.pension),
       accesPc: accesAuPc.ouvert === precedent.accesPc.ouvert && accesAuPc.raison === precedent.accesPc.raison
         ? precedent.accesPc : accesAuPc,
-      carte: JSON.stringify(carte) === JSON.stringify(precedent.carte) ? precedent.carte : carte,
-      equipe: JSON.stringify(equipe) === JSON.stringify(precedent.equipe) ? precedent.equipe : equipe,
+      carte: stable(carte, precedent.carte),
+      equipe: stable(equipe, precedent.equipe),
       mannequin: mannequin ? precedent.mannequin?.restantMs === Math.ceil(mannequin.restantMs / 1000) * 1000
         ? precedent.mannequin : { restantMs: Math.ceil(mannequin.restantMs / 1000) * 1000,
           totalMs: mannequin.totalMs, degats: mannequin.degatsEquipe + mannequin.degatsClic,
           ...resultatMannequin(mannequin) } : null,
-      dps, erreur, suivi: projeterSuivi(region), tempsJeuMs: Math.floor((tempsBase + tempsJeuMs) / 1000) * 1000,
-      statistiques: calculerStatistiques(region),
+      dps, erreur, suivi: stable(projeterSuivi(region), precedent.suivi), tempsJeuMs: Math.floor((tempsBase + tempsJeuMs) / 1000) * 1000,
+      statistiques: stable(calculerStatistiques(region), precedent.statistiques),
       evolution: afficherEvolution(evolutionEnCours, finEvolutionMs, tempsJeuMs),
       modalEvolution, evolutionAuto: preferences.evolutionAuto,
       passerEclosions: preferences.passerEclosions,
@@ -791,9 +792,9 @@ export function creerStoreJeu({ horloge, stockage, alea, genererId, evenements =
       deblocage: deblocageEnCours?.texte ?? null, deblocageCarte: deblocageEnCours?.carte ?? null, sonActive, echange,
       minuteur: coeur && coeur.attenteMs === 0 && coeur.minuteurMs !== null
         ? { restantMs: coeur.minuteurMs, totalMs: reglages.combat.minuteurBossMs } : null,
-      zonePrecedente: JSON.stringify(zonePrecedente) === JSON.stringify(precedent.zonePrecedente) ? precedent.zonePrecedente : zonePrecedente,
-      zoneSuivante: JSON.stringify(zoneSuivante) === JSON.stringify(precedent.zoneSuivante) ? precedent.zoneSuivante : zoneSuivante,
-      zonesAtteintes: JSON.stringify(region.zonesAtteintes ?? []) === JSON.stringify(precedent.zonesAtteintes) ? precedent.zonesAtteintes : region.zonesAtteintes ?? [],
+      zonePrecedente: stable(zonePrecedente, precedent.zonePrecedente),
+      zoneSuivante: stable(zoneSuivante, precedent.zoneSuivante),
+      zonesAtteintes: stable(region.zonesAtteintes ?? [], precedent.zonesAtteintes),
       evenementsDegats: degats });
     degats = [];
   };

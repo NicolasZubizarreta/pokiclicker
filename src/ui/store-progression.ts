@@ -1,4 +1,5 @@
 import { pokedexDeKanto } from '../core/pokedex';
+import { stable } from './stable';
 import { chargerPokemon } from '../core/pokemon';
 import { chargerBadges, chargerJalons, prochainJalon } from '../core/progression';
 import { kanto } from '../core/regions';
@@ -36,14 +37,14 @@ export function formaterProchainPalier(prochain: AffichageProgression['prochain'
     : 'Pokédex complet !';
 }
 let precedent: AffichageProgression | undefined;
-let clePrecedente: string | undefined;
+let clePrecedente: readonly (readonly (string | number)[])[] | undefined;
 
 export function afficherProgression(region: Pick<DonneesRegion, 'badges' | 'jalonsRecus'>,
   pokedex: readonly number[]): AffichageProgression {
-  const cle = JSON.stringify([region.badges, region.jalonsRecus, pokedex]);
-  if (cle === clePrecedente) return precedent!;
+  const cle = [region.badges, region.jalonsRecus, pokedex];
+  if (stable(cle, clePrecedente) === clePrecedente) return precedent!;
   const progression = progressionDe(region, pokedex);
-  clePrecedente = cle;
+  clePrecedente = [[...region.badges], [...region.jalonsRecus], [...pokedex]];
   precedent = progression;
   return progression;
 }

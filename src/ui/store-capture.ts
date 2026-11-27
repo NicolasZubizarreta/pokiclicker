@@ -1,4 +1,5 @@
 import { verifierLancer } from '../core/capture';
+import { stable } from './stable';
 import type { EtatCombat, EvenementCombat } from '../core/combat';
 import { chargerPokemon } from '../core/pokemon';
 import { reglages } from '../core/reglages';
@@ -23,7 +24,7 @@ export function afficherCapture(coeur: EtatCombat | null, inventaire: Record<str
   // Les refus signalés par un code ne méritent pas de message : la mise en page ne doit pas sauter à chaque victoire.
   const capture = { balles, possible: condition.ok, raison: condition.ok || condition.code ? null : condition.raison ?? null,
     enCours: coeur?.capture != null, choisie };
-  return JSON.stringify(capture) === JSON.stringify(precedent) ? precedent : capture;
+  return stable(capture, precedent);
 }
 
 const motifs = { shiny: 'Chromatique en vue', nouveau: 'Nouveau Pokémon', commun: 'Commun en vue',

@@ -1,4 +1,5 @@
 import * as casino from '../core/casino';
+import { stable } from './stable';
 import * as voltorbe from '../core/voltorbe';
 import type * as jeux from '../core/jeux-casino';
 import { kanto } from '../core/regions';
@@ -105,5 +106,5 @@ export function afficherCasino(region: DonneesRegion, precedent: AffichageCasino
     plusOuMoinsCarte: region.plusOuMoinsCarte ?? null, voltorbe: voltorbe.vueVoltorbe(region),
     objets: casino.objetsDuCasino(region), vip: etatVip(lireSuivi(region).jetons.mises),
   };
-  return JSON.stringify(affichage) === JSON.stringify(precedent) ? precedent! : affichage;
+  return stable(affichage, precedent);
 }
