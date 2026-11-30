@@ -42,7 +42,9 @@ test('borne temporelle, validation avant SQL et en-têtes obligatoires', async (
   const futur = { ...t.body.partie, ecritLe: '9999-12-31T23:59:59Z' };
   expect((await s.request(chemin, { partieId: t.id, partie: { revisionBase: 1, enveloppe: futur } }, t.token, undefined, 'PUT')).status).toBe(200);
   const parties = (await (await s.request(`${chemin}/parties`, undefined, t.token)).json()).parties;
-  expect(Date.parse(parties.find((p: { id: string }) => p.id === t.id).ecritLe)).toBeLessThanOrEqual(Date.now() + 300_000);
+  // 1 s de marge : l'heure vient de Postgres, dont l'horloge peut devancer celle de Node
+  // d'une milliseconde sous Windows.
+  expect(Date.parse(parties.find((p: { id: string }) => p.id === t.id).ecritLe)).toBeLessThanOrEqual(Date.now() + 301_000);
   const regions = Array.from({ length: 25 }, (_, i) => ({ revisionBase: 0, enveloppe: objet('region', `r${i}`, { regionId: `r${i}` }) }));
   const { routesSauvegarde } = await import('../src/sauvegarde.js');
   const app = routesSauvegarde({ connect: () => { throw new Error('SQL interdit'); } } as unknown as typeof s.pool,

@@ -39,7 +39,10 @@ beforeAll(async () => {
       password: 'test-local-factice', persistent: false, onLog: () => {}, onError: () => {} });
     if (process.platform === 'win32') {
       // taskkill peut rester bloqué dans le bac à sable ; arrêt natif et gracieux.
-      const { pg_ctl } = await import('@embedded-postgres/windows-x64');
+      // Nom en variable : le paquet n'est installé que sous Windows, la vérification des types
+      // ne doit pas le chercher sous Linux.
+      const paquetWindows: string = '@embedded-postgres/windows-x64';
+      const { pg_ctl } = (await import(paquetWindows)) as { pg_ctl: string };
       const clusterDirectory = directory;
       let stopped = false;
       embedded.stop = async () => {

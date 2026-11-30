@@ -25,8 +25,10 @@ it('associe chaque scène à une piste connue, ou au silence', () => {
 
 it('ne référence que des fichiers présents, sous licence CC0 sauf le générique des crédits', () => {
   for (const [id, piste] of Object.entries(musiques.pistes)) {
+    // Le générique est un fichier privé de Nicolas, pas libre de droits : ignoré par git,
+    // il est absent d'un dépôt cloné.
+    if (id === 'credits') continue;
     expect(existsSync(new URL(`../../public/${piste.fichier}`, import.meta.url)), piste.fichier).toBe(true);
-    // Le générique est un fichier de Nicolas, pas libre de droits : usage privé uniquement.
-    if (id !== 'credits') expect(piste.licence).toBe('CC0');
+    expect(piste.licence).toBe('CC0');
   }
 });
