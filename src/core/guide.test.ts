@@ -57,6 +57,9 @@ it('reprend toutes les sections de la V1, dans le même ordre, avec les seuls é
     expect(sectionV2?.paragraphes.some(texte => texte.includes(ecart.v2)), `${ecart.section}: ${ecart.v2}`).toBe(true);
     sectionV1!.paragraphes = sectionV1!.paragraphes.map(texte => texte.replace(ecart.v1, ecart.v2));
   }
+  // 28/12/2026 : casino en maintenance, annoncé en tête de sa section.
+  v1.find(section => section.titre === 'Casino')!.paragraphes.unshift(
+    'Le casino est fermé pour maintenance. Tes jetons et tes parties en cours sont gardés jusqu\'à la réouverture.');
   expect(guide.sections.map(({ titre, paragraphes }) => ({ titre, paragraphes }))).toEqual(v1);
 });
 

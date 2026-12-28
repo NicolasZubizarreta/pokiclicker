@@ -1,8 +1,11 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { chargerObjets } from './boutique';
 import { deblocages, deblocagesAtteints, nouveauxDeblocages } from './deblocages';
 import { kanto } from './regions';
 import { etatMondeDe, regionInitiale, validerDonneesRegion } from './sauvegarde';
+
+const maintenance = vi.hoisted(() => ({ active: false }));
+vi.mock('./casino', async importOriginal => ({ ...await importOriginal<typeof import('./casino')>(), casinoEnMaintenance: () => maintenance.active }));
 
 const depart = () => regionInitiale('kanto', 'kanto.route-1');
 // Ronflex est vaincu d'office : l'interzone « Route de Ronflex » (ticket AJ) n'existe plus sur ce chemin.
@@ -25,6 +28,17 @@ it('ouvre le Sac au départ, le PC avec Argenta, puis Pension, Centre et Casino 
   expect(deblocagesAtteints(avecBoss('kanto.route-1', 'kanto.foret-de-jade'), kanto)).toEqual(['sac', 'pc']);
   const tour = avecBoss('kanto.tour-pokemon');
   expect(deblocagesAtteints(tour, kanto)).toEqual(expect.arrayContaining(['pension', 'centre-commercial', 'casino']));
+});
+
+it('tait le déblocage du casino pendant la maintenance, sans le noter vu, et le rend à la réouverture', () => {
+  const tour = avecBoss('kanto.tour-pokemon');
+  maintenance.active = true;
+  expect(deblocagesAtteints(tour, kanto)).not.toContain('casino');
+  expect(deblocagesAtteints(tour, kanto)).toEqual(expect.arrayContaining(['pension', 'centre-commercial']));
+  const { annoncer, silencieux } = nouveauxDeblocages(tour, kanto, []);
+  expect([...annoncer.map(d => d.id), ...silencieux]).not.toContain('casino');
+  maintenance.active = false;
+  expect(deblocagesAtteints(tour, kanto)).toContain('casino');
 });
 
 it('ouvre le Poké-Radar, le Fauchage et l’Auto-clic à l’achat de l’objet', () => {

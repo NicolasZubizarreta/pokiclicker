@@ -7,6 +7,9 @@ import { reglages } from '../core/reglages';
 import { compteInitial, creerGestionnaire, creerStockageMemoire, type DonneesRegion } from '../core/sauvegarde';
 import { creerStoreJeu, type StoreJeu } from './store';
 
+// Casino rouvert : la maintenance se teste dans PancarteCasino.test.tsx.
+vi.mock('../core/casino', async importOriginal => ({ ...await importOriginal<typeof import('../core/casino')>(), casinoEnMaintenance: () => false }));
+
 const stores: StoreJeu[] = [];
 // Le calcium est plafonné par la validation : le boss est affaibli ici pour qu'une équipe de test le batte dans le temps imparti.
 const pvBossReel = reglages.combat.pvBoss;

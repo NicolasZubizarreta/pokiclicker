@@ -62,8 +62,6 @@ import { afficherEffets, afficherFauchage, type EffetsAffiches, type FauchageAff
 import { afficherBoutique, afficherCentre, afficherSac, type AffichageBoutique, type AffichageSac } from './store-boutique';
 import { construireEclosions, signalerPremiereEntreePension, type EclosionAffichee } from './store-pension';
 import { estDoublonCapture, capturerDoublon, doublonsEclos, retirerDeLEquipe } from '../core/relache-auto';
-import * as safari from '../core/safari';
-import { afficherSafari, type ActionsSafari, type AffichageSafari, type ResultatActionSafari } from './store-safari';
 import { afficherCasino, noterFinVoltorbe, signalerPremiereEntreeCasino, suivrePartieCasino, type PartieSuivie, type ActionsCasino, type AffichageCasino } from './store-casino';
 import { detailErreur, ouvrirPartie } from './persistance';
 import { creerStockageLocal } from './stockage-local';
@@ -86,7 +84,7 @@ export type EtatForme = {
   ouverte: boolean; actuelle: boolean; raison: string | null;
   terminee?: boolean;
 };
-export type AffichageJeu = ActionsCasino & ActionsSafari & {
+export type AffichageJeu = ActionsCasino & {
   apercuBoss(): ApercuBoss | null;
   lireCadence(): { actuelle: number; maximum: number };
   mannequin: { restantMs: number; totalMs: number; degats: number; dpsEquipe: number; dpsClic: number; dpsTotal: number } | null;
@@ -110,8 +108,6 @@ export type AffichageJeu = ActionsCasino & ActionsSafari & {
   fin: { diplome: { nom: string; date: string } | null; credits: boolean };
   fermerCredits(): void;
   casino: AffichageCasino;
-  /** Parc Safari : accès, prix d'entrée et visite en cours. */
-  safari: AffichageSafari;
   intro: { enCours: boolean; premiereLigneVue: boolean; choixStarter: boolean;
     sacOuvert: boolean; carteOuverte: boolean; starters: { numero: number; nom: string; shiny: boolean }[] };
   choisirStarter(numero: number): string | null;
@@ -766,7 +762,6 @@ export function creerStoreJeu({ horloge, stockage, alea, genererId, evenements =
       stockObjetsTenus: stable(stockObjetsTenus, precedent.stockObjetsTenus),
       centreVoisines: stable(centreVoisines, precedent.centreVoisines),
       casino: afficherCasino(region, precedent.casino),
-      safari: afficherSafari(region, precedent.safari),
       autoClic: precedent.autoClic.possede === region.ameliorations.includes('leftovers')
         && precedent.autoClic.actif === (coeur?.autoClic ?? false) ? precedent.autoClic
         : { possede: region.ameliorations.includes('leftovers'), actif: coeur?.autoClic ?? false },
@@ -980,20 +975,6 @@ export function creerStoreJeu({ horloge, stockage, alea, genererId, evenements =
     enregistrer(); afficher();
     return { ...resultat, region };
   };
-  /** Action du Parc Safari : même accès que la page, sauvegarde immédiate ; l'entrée est une dépense, une capture entre au Pokédex. */
-  const jouerAuSafari = (action: (region: DonneesRegion) => safari.ResultatSafari, depense = false): ResultatActionSafari => {
-    if (!initialise) return { ok: false, raison: 'La partie n’est pas démarrée.' };
-    const acces = safari.accesSafari(etatMondeDe(region));
-    if (!acces.ok) return { ok: false, raison: acces.raison! };
-    const resultat = action(region);
-    if (!resultat.ok) return resultat;
-    region = depense ? suivreDepense(region, resultat.region, 'safari') : resultat.region;
-    if (resultat.numero !== undefined) noterDansPokedex(resultat.numero);
-    if (coeur) coeur = { ...coeur, equipe: region.equipe.map(versMembreEquipe) };
-    actualiserActifs();
-    enregistrer(); afficher();
-    return { ok: true, message: resultat.message, fin: resultat.fin, numero: resultat.numero };
-  };
   const frapper = (): boolean => {
     if (!coeur || minuteur === undefined || mannequinActif() || combatEnPause(evenements, region)) return false;
     actualiserActifs();
@@ -1101,13 +1082,6 @@ export function creerStoreJeu({ horloge, stockage, alea, genererId, evenements =
       signalerPremiereEntreeCasino(resultat.offerts);
       return { offerts: resultat.offerts };
     },
-    safari: { acces: { ouvert: false, raison: null }, prix: safari.prixEntreeSafari(), visite: null },
-    entrerAuSafari: () => jouerAuSafari(region => safari.entrerAuSafari(region), true),
-    avancerSafari: () => jouerAuSafari(region => safari.avancerSafari(region, alea)),
-    lancerBalleSafari: () => jouerAuSafari(region => safari.lancerBalleSafari(region, alea, genererId)),
-    jeterAppatSafari: () => jouerAuSafari(region => safari.jeterAppatSafari(region, alea)),
-    jeterRocheSafari: () => jouerAuSafari(region => safari.jeterRocheSafari(region, alea)),
-    quitterSafari: () => jouerAuSafari(region => safari.quitterSafari(region)),
     acheterJetons: jetons => modifierCasino(region => casino.acheterJetons(region, jetons), true),
     echangerJetons: jetons => modifierCasino(region => casino.echangerJetons(region, jetons)),
     jouerMachine: mise => modifierCasino(region => casino.jouerMachine(region, mise, alea), false, { jeu: 'machine', mise }),
@@ -1538,7 +1512,9 @@ export function creerStoreJeu({ horloge, stockage, alea, genererId, evenements =
           tempsBase = persistance.tempsBase ?? 0;
           region = normaliserRonflex(persistance.region);
           // Ancienne sauvegarde sans le champ : tout ce qui est déjà ouvert compte comme vu, rien ne se rejoue.
-          if (region.annoncesVues === undefined) region = { ...region, annoncesVues: deblocagesAtteints(region, kanto) };
+          // Un habitué du casino le garde comme vu même si la salle est en maintenance, sinon il serait annoncé à la réouverture.
+          if (region.annoncesVues === undefined) region = { ...region, annoncesVues: [...new Set([...deblocagesAtteints(region, kanto),
+            ...(region.casinoVu || region.jetons > 0 ? ['casino'] : [])])] };
           // Ancienne sauvegarde sans le champ : les zones au boss vaincu et la zone courante ont forcément été visitées.
           if (region.zonesAtteintes === undefined) region = { ...region, zonesAtteintes: [...new Set([...region.bossVaincus, region.zoneId])] };
           const tutosMigres = region.tutosVus === undefined;

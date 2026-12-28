@@ -1,5 +1,6 @@
 import donnees from '../../data/deblocages.json';
 import { chargerObjets, objetsDuShop } from './boutique';
+import { casinoEnMaintenance } from './casino';
 import { evaluer } from './conditions';
 import type { chargerMonde } from './monde';
 import type { DonneesRegion } from './sauvegarde-types';
@@ -63,6 +64,8 @@ export function deblocagesAtteints(region: DonneesRegion, monde: Monde, catalogu
     if ('zone' in declencheur) return monde.zonesOuvertes(etat).some(zone => zone.id === declencheur.zone);
     if ('amelioration' in declencheur) return region.ameliorations.includes(declencheur.amelioration);
     if ('objetShop' in declencheur) return objetsDuShop(objets, monde, etat).some(objet => objet.id === declencheur.objetShop);
+    // Casino en maintenance : ni annonce ni tutoriel, rien n'est noté vu, tout revient à la réouverture.
+    if (declencheur.lieu === 'casino' && casinoEnMaintenance()) return false;
     const condition = monde.lieu(declencheur.lieu).si;
     return !condition || evaluer(condition, etat, { nomZone }).ok;
   }).map(deblocage => deblocage.id);

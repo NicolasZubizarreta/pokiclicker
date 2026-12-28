@@ -21,3 +21,13 @@ it('affiche le suivi vide puis les jeux joués, le mannequin et les sept gains',
   expect(screen.getByRole('img', { name: /ven\. 2026-01-02 : 12/ }).querySelectorAll('rect')).toHaveLength(7);
   vue.unmount();
 });
+
+it('ne montre la ligne « Parc Safari » que pour une ancienne dépense', () => {
+  const suivi = suiviVide();
+  const vue = render(<StatistiquesSuivi suivi={suivi} tempsJeuMs={0} />);
+  expect(screen.queryByText('Parc Safari')).toBeNull();
+  suivi.depenses.safari = 500;
+  vue.rerender(<StatistiquesSuivi suivi={suivi} tempsJeuMs={0} />);
+  expect(screen.getByText('Parc Safari')).toBeTruthy();
+  vue.unmount();
+});

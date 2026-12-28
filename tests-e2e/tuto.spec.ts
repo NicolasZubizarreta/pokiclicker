@@ -9,6 +9,7 @@ type Rect = { x: number; y: number; w: number; h: number };
 const tutos = (JSON.parse(readFileSync('data/tutoriels.json', 'utf8')) as { tutoriels: Tuto[] }).tutoriels;
 const minis = tutos.filter(t => t.id !== 'route-1');
 const zones = (JSON.parse(readFileSync('data/regions/kanto/zones.json', 'utf8')) as { zones: { id: string }[] }).zones.map(z => z.id);
+const maintenance = (JSON.parse(readFileSync('data/casino.json', 'utf8')) as { maintenance: { active: boolean } }).maintenance.active;
 const annoncesVues = ['sac', 'pc', 'pension', 'centre-commercial', 'casino', 'poke-radar-au-shop', 'poke-radar',
   'fauchage-au-shop', 'fauchage', 'auto-clic-au-shop', 'auto-clic'];
 const equipe = [3, 6, 9].map(numero => ({
@@ -221,6 +222,7 @@ test('le jeu reste jouable pendant le tuto : l’ennemi se touche sans voile', a
 
 for (const tuto of minis) {
   test(`mini-tuto « ${tuto.titre} » : rejoué depuis le Guide`, async ({ page }) => {
+    test.skip(maintenance && tuto.id === 'casino', 'Casino en maintenance');
     await partieAvancee(page, []);
     await ouvrirTutoriels(page);
     await page.locator('.ligne-tuto', { hasText: tuto.titre }).getByRole('button', { name: 'Rejouer le tuto' }).click();
@@ -230,6 +232,7 @@ for (const tuto of minis) {
 
 for (const tuto of minis.filter(t => ['poke-radar', 'fauchage', 'auto-clic', 'pc', 'pension', 'casino'].includes(t.id))) {
   test(`mini-tuto « ${tuto.titre} » : s’arme à la première visite, une seule fois`, async ({ page }) => {
+    test.skip(maintenance && tuto.id === 'casino', 'Casino en maintenance');
     await partieAvancee(page, [tuto.id]);
     if (tuto.ecran !== 'Combat') {
       await page.waitForTimeout(600);
@@ -254,7 +257,7 @@ test('Guide : chaque tutoriel est listé avec son état et peut être rejoué', 
   await page.getByRole('button', { name: 'Passer le tuto' }).click();
   await ouvrirTutoriels(page);
   const section: Locator = page.getByRole('region', { name: 'Tutoriels' });
-  for (const tuto of tutos) await expect(section.locator('.ligne-tuto', { hasText: tuto.titre })).toBeVisible();
+  for (const tuto of tutos.filter(t => !maintenance || t.id !== 'casino')) await expect(section.locator('.ligne-tuto', { hasText: tuto.titre })).toBeVisible();
   await expect(section.locator('.ligne-tuto', { hasText: route1.titre })).toContainText('Vu');
   await expect(section.locator('.ligne-tuto', { hasText: 'Le PC' })).toContainText('Pas encore vu');
 });

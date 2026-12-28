@@ -6,6 +6,7 @@ import type { Page } from '@playwright/test';
 const instant = new Date('2026-10-28T12:00:00Z');
 const zones = (JSON.parse(readFileSync('data/regions/kanto/zones.json', 'utf8')) as { zones: { id: string }[] }).zones.map(z => z.id);
 const casino = JSON.parse(readFileSync('data/casino.json', 'utf8')) as { premiereEntree: { jetons: number } };
+const maintenance = (JSON.parse(readFileSync('data/casino.json', 'utf8')) as { maintenance: { active: boolean } }).maintenance.active;
 const offerts = casino.premiereEntree.jetons;
 const annoncesSaufCasino = ['sac', 'pc', 'pension', 'centre-commercial', 'poke-radar-au-shop', 'poke-radar',
   'fauchage-au-shop', 'fauchage', 'auto-clic-au-shop', 'auto-clic'];
@@ -63,6 +64,7 @@ const jetons = (page: Page) => page.locator('[data-jetons]:visible').first();
 const bienvenue = `${offerts} jetons offerts pour ta première visite !`;
 
 test('annonce qui reste, pastille, « Y aller », jetons offerts une seule fois, pastille retirée', async ({ page }) => {
+  test.skip(maintenance, 'Casino en maintenance');
   await demarrer(page);
   const annonce = carteAnnonce(page);
   await expect(annonce).toContainText('Casino débloqué !');
@@ -101,6 +103,7 @@ test('annonce qui reste, pastille, « Y aller », jetons offerts une seule fois,
 });
 
 test('l’annonce revient au rechargement tant qu’elle n’est pas fermée, « Fermer » la retire sans donner le cadeau', async ({ page }) => {
+  test.skip(maintenance, 'Casino en maintenance');
   await demarrer(page);
   await expect(carteAnnonce(page)).toBeVisible();
   await page.reload();
@@ -121,6 +124,7 @@ test('l’annonce revient au rechargement tant qu’elle n’est pas fermée, «
 });
 
 test('accès direct par le Menu : entrée avec pastille, puis la pastille disparaît', async ({ page }) => {
+  test.skip(maintenance, 'Casino en maintenance');
   await demarrer(page, { annoncesVues: [...annoncesSaufCasino, 'casino'] });
   await expect(carteAnnonce(page)).toHaveCount(0);
   await navigation(page).getByRole('button', { name: 'Menu', exact: true }).click();
@@ -133,6 +137,7 @@ test('accès direct par le Menu : entrée avec pastille, puis la pastille dispar
 });
 
 test('accès direct par la Carte : ligne « Casino » avec pastille, sans passer par la fiche de Céladopole', async ({ page }) => {
+  test.skip(maintenance, 'Casino en maintenance');
   await demarrer(page, { annoncesVues: [...annoncesSaufCasino, 'casino'] });
   await navigation(page).getByRole('button', { name: 'Carte', exact: true }).click();
   const ligne = page.getByRole('button', { name: 'Casino, accès direct' });
@@ -152,4 +157,33 @@ test('casino fermé (Tour Pokémon non vaincue) : ni annonce, ni pastille, ni en
   await expect(page.getByRole('button', { name: /^Casino/ })).toHaveCount(0);
   await navigation(page).getByRole('button', { name: 'Carte', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Casino, accès direct' })).toHaveCount(0);
+});
+
+test('maintenance : ni annonce ni pastille, le Menu et la Carte mènent à la pancarte, jetons gardés', async ({ page }, infos) => {
+  test.skip(!maintenance, 'Casino ouvert');
+  await demarrer(page, { jetons: 250 });
+  await expect(carteAnnonce(page)).toHaveCount(0);
+  await expect(pastilles(page)).toHaveCount(0);
+  await navigation(page).getByRole('button', { name: 'Menu', exact: true }).click();
+  const entree = page.getByRole('button', { name: /^Casino/ });
+  await expect(entree).toContainText('En maintenance');
+  await expect(page.getByText('Parc Safari')).toHaveCount(0);
+  await page.screenshot({ path: infos.outputPath('menu.png') });
+  await entree.click();
+  await expect(page.getByRole('heading', { name: 'Casino en maintenance' })).toBeVisible();
+  await expect(jetons(page)).toHaveText(/^250( jetons)?$/);
+  await expect.poll(() => page.locator('.cs-scene-img').evaluate(image => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0)).toBe(true);
+  await page.screenshot({ path: infos.outputPath('pancarte.png') });
+  await page.getByRole('button', { name: 'Retour', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Menu', exact: true })).toBeVisible();
+  await navigation(page).getByRole('button', { name: 'Carte', exact: true }).click();
+  const ligne = page.getByRole('button', { name: 'Casino, accès direct' });
+  await expect(ligne).toContainText('En maintenance');
+  await page.screenshot({ path: infos.outputPath('carte.png') });
+  await ligne.click();
+  await expect(page.getByRole('heading', { name: 'Casino en maintenance' })).toBeVisible();
+  const partie = await region(page);
+  expect(partie).toMatchObject({ jetons: 250 });
+  expect(partie.casinoVu).toBeUndefined();
+  expect(partie.annoncesVues).not.toContain('casino');
 });

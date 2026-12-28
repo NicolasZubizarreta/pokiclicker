@@ -3,7 +3,7 @@ import { IconePension, IconePokedex } from './icones-menu';
 import type { useAccesPension } from './useAccesPension';
 
 /** `Pokédex` n'a d'entrée que dans la barre latérale du PC (le téléphone le garde dans le Menu). `Pension` a une entrée entre `Carte` (ou `Pokédex` sur PC) et `Menu` même verrouillée. `Casino` n'a pas d'onglet : il s'ouvre depuis le Menu, la Carte ou l'annonce de déblocage, et l'onglet Menu reste actif. */
-export type Page = 'Combat' | 'PC' | 'Shop' | 'Carte' | 'Pokédex' | 'Menu' | 'Monde' | 'Casino' | 'Safari' | 'Pension' | 'Centre';
+export type Page = 'Combat' | 'PC' | 'Shop' | 'Carte' | 'Pokédex' | 'Menu' | 'Monde' | 'Casino' | 'Pension' | 'Centre';
 
 export const entreesNavigation = [
   { titre: 'Combat', Icone: Combat, lateraleSeulement: false },

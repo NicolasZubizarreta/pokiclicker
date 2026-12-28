@@ -3,6 +3,7 @@ import { useStore } from 'zustand';
 import { tutoriels } from '../core/tutoriels';
 import { storeJeu } from './store';
 import { lancerTuto } from './tuto/store-tuto';
+import { casinoEnMaintenance } from '../core/casino';
 import { guide } from '../core/guide';
 import { IconeChevron, IconeRetour } from './icones-menu';
 import { TableTypes } from './TableTypes';
@@ -11,7 +12,8 @@ import './DexPC.css';
 
 export function GuidePage({ retour }: { retour(): void }) {
   const vus = useStore(storeJeu, e => e.tutosVus);
-  const lignesTutoriels = tutoriels.map(t => <div key={t.id} className="ligne-tuto flex flex-wrap items-center gap-2 py-2"><strong>{t.titre}</strong><span className="text-texte-doux">{vus.includes(t.id) ? 'Vu' : 'Pas encore vu'}</span><button type="button" className="plaque min-h-11 min-w-11 px-3" onClick={() => lancerTuto(t.id, true)}>Rejouer le tuto</button></div>);
+  // Casino en maintenance : son tutoriel n'a plus d'écran où se jouer, et le rejouer le noterait vu avant la réouverture.
+  const lignesTutoriels = tutoriels.filter(t => t.ecran !== 'Casino' || !casinoEnMaintenance()).map(t => <div key={t.id} className="ligne-tuto flex flex-wrap items-center gap-2 py-2"><strong>{t.titre}</strong><span className="text-texte-doux">{vus.includes(t.id) ? 'Vu' : 'Pas encore vu'}</span><button type="button" className="plaque min-h-11 min-w-11 px-3" onClick={() => lancerTuto(t.id, true)}>Rejouer le tuto</button></div>);
   const listeTutoriels = <section aria-label="Tutoriels" className="cadre bg-surface p-3"><h2 className="font-titre text-xl font-bold">Tutoriels</h2>{lignesTutoriels}</section>;
   const [ouvert, setOuvert] = useState<string | undefined>(guide.sections[0]?.id);
   const telephone = useTelephone();

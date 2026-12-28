@@ -308,7 +308,7 @@ Vague 1 codée le 23/11/2026 (19 cases cochées, commits locaux non poussés) ; 
 - [x] `F-j2-23` Ligue : mode revanche de plus en plus dur (effort M)
 - [ ] `F-j2-28` Musique par zone et ambiance du casino (effort M)
 - [x] `F-j2-31` Labo de Chen : défi rejouable et bilan (effort M)
-- [x] `F-j2-33` Parc Safari (effort L)
+- [x] `F-j2-33` Parc Safari (effort L) : fait puis retiré le 28/12/2026 (ticket G)
 - [x] `F-j1-39` Easter egg Missingno (effort S)
 - [x] `F-j1-40` Code Konami sur PC (effort S)
 - [x] `F-j1-42` Mannequin d'entraînement (effort M)
@@ -318,5 +318,28 @@ Vague 1 codée le 23/11/2026 (19 cases cochées, commits locaux non poussés) ; 
 - [x] `F-j2-41` Installation comme application (PWA) (effort M)
 - [ ] Les vérifications du dépôt passent (tsc, eslint, vitest ciblé) et le diff est relu.
 
----
+## G. `refactor(safari): retirer le Parc Safari`
 
+`etat:fait` `prio:1` · branche : `v2` · validé par Nicolas le 28/12/2026
+
+### Histoire
+Le Parc Safari n'apporte rien et complique le jeu : il sort avant la refonte et Johto. Ses 16 espèces s'obtiennent ailleurs dans Kanto (Aéromite en faisant évoluer Mimitoss). Annule `F-j2-33`.
+
+### Critères d'acceptation
+- [x] Plus aucune entrée, page, action ni donnée du Parc Safari dans le jeu
+- [x] Une ancienne sauvegarde avec une visite en cours (`safariEnCours`) ou une dépense « safari » se charge sans perte ; la visite en cours est abandonnée
+- [x] Les 151 Pokémon restent obtenables sans le Parc
+- [x] tsc, eslint, vitest passent ; le Menu est regardé à 390 et 1440 px
+
+## H. `feat(casino): fermer le casino pour maintenance`
+
+`etat:fait` `prio:1` · branche : `v2` · validé par Nicolas le 28/12/2026
+
+### Histoire
+Le casino sera refait plus tard. En attendant il affiche une pancarte « maintenance ». Réouverture : `maintenance.active` à `false` dans `data/casino.json`, puis relire le paragraphe Casino de `data/guide.json` et remettre l'astuce du casino dans `data/astuces.json`.
+
+### Critères d'acceptation
+- [x] Depuis le Menu et la Carte, le casino débloqué ouvre la pancarte : aucun jeu, aucune boutique, aucun échange
+- [x] Jetons, main de blackjack, grille de Voltorbe Flip et cadeau de première visite sont conservés tels quels pour la réouverture
+- [x] Ni annonce « Casino débloqué », ni pastille, ni tutoriel du casino pendant la maintenance ; ils reviennent à la réouverture
+- [x] tsc, eslint, vitest passent ; la pancarte est regardée à 390 et 1440 px

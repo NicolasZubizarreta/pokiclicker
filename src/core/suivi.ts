@@ -1,6 +1,7 @@
 import type { EvenementCombat } from './combat';
 import { avancerChaine, type Chaine } from './chaines';
 
+// 'safari' : dépense d'anciennes parties (Parc Safari retiré), plus jamais incrémentée ; gardée pour un total juste.
 export const CATEGORIES_DEPENSE = ['boutique', 'centre', 'casino', 'pension', 'safari'] as const;
 export const JEUX_SUIVIS = ['machine', 'roulette', 'plusOuMoins', 'pileOuFace', 'gratter', 'blackjack', 'voltorbe'] as const;
 export type StatsJeu = { parties: number; meilleurGain: number; meilleureSerie: number; serieActuelle: number };

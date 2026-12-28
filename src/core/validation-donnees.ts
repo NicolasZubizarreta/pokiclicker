@@ -27,5 +27,7 @@ export function validerForme(valeur: unknown, modele: unknown, options?: { entie
     if (typeof valeur !== 'number' || !(options?.entiers ? entierSur(valeur) : Number.isFinite(valeur)) || valeur <= 0) {
       throw new Error('Nombre casino invalide');
     }
+  } else if (typeof modele === 'boolean') {
+    if (typeof valeur !== 'boolean') throw new Error('Interrupteur casino invalide');
   } else if (!texteNonVide(valeur)) throw new Error('Texte casino invalide');
 }

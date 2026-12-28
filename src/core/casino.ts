@@ -39,6 +39,9 @@ export function chargerCasino(source: unknown = donnees): Casino {
 
 const casino = chargerCasino();
 
+/** Interrupteur de données : salle fermée derrière une pancarte, le reste du casino est conservé. */
+export const casinoEnMaintenance = (): boolean => casino.maintenance.active;
+
 type RegionBoutiqueCasino = Pick<DonneesRegion, 'jetons' | 'equipe' | 'pc' | 'inventaire' | 'ameliorations'> & Pick<Partial<DonneesRegion>, 'suivi'>;
 
 /** Remise VIP de la boutique (0 sans niveau), selon le total misé du suivi. */

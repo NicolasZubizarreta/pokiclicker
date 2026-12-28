@@ -38,7 +38,7 @@ it('garde les références après deux rafraîchissements sans changement', () =
     const apres = store.getState();
     for (const cle of ['statistiques', 'suivi', 'equipe', 'carte', 'progression', 'compte', 'fin', 'intro',
       'evenement', 'effets', 'fauchage', 'capture', 'boutique', 'centre', 'sac', 'stockObjetsTenus', 'centreVoisines',
-      'casino', 'safari', 'chen', 'blue', 'pension', 'accesPc', 'zonePrecedente', 'zoneSuivante', 'zonesAtteintes'] as const) {
+      'casino', 'chen', 'blue', 'pension', 'accesPc', 'zonePrecedente', 'zoneSuivante', 'zonesAtteintes'] as const) {
       expect(apres[cle], cle).toBe(avant[cle]);
     }
   }

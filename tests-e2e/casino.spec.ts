@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { mkdir, readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import { telephone, ligneZone } from './aide-carte';
 import type { Page } from '@playwright/test';
+
+const maintenance = (JSON.parse(readFileSync('data/casino.json', 'utf8')) as { maintenance: { active: boolean } }).maintenance.active;
 
 /** Remplissage du sabot imposé : au moins 78 cartes, pour que le sabot ne soit pas remélangé en cours de test. */
 const remplissage = Array.from({ length: 80 }, (_, i) => `${2 + (i % 8)}-${'SHDC'[Math.floor(i / 8) % 4]}`);
@@ -70,6 +73,7 @@ test('Casino fermé tant que la Tour Pokémon n’est pas vaincue, raison access
 });
 
 test('Casino : jetons, boutique, trois jeux, rechargement et captures', async ({ page }, informations) => {
+  test.skip(maintenance, 'Casino en maintenance');
   // Sabot imposé : le joueur a 5 + 6, le croupier montre un 10 et cache un 7, la carte suivante est un 10.
   await preparer(page, true, sabotImpose('5-S', '10-D', '6-H', '7-C', '10-H'));
   await ouvrirCasino(page);
@@ -187,6 +191,7 @@ test('Casino : jetons, boutique, trois jeux, rechargement et captures', async ({
 });
 
 test('Blackjack : séparer jusqu’à quatre mains, lisibles et sans débordement', async ({ page }, informations) => {
+  test.skip(maintenance, 'Casino en maintenance');
   await preparer(page, true, sabotImpose('8-S', '6-C', '8-H', '10-D', '8-D', '8-C', '3-S', '3-H', '3-C', '3-D'));
   await ouvrirCasino(page);
   await lot(page).click();

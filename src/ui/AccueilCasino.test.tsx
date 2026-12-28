@@ -9,6 +9,9 @@ import { AccueilCasino } from './AccueilCasino';
 import { AnnonceDeblocage } from './AnnonceDeblocage';
 import { creerStoreJeu, storeJeu, type StoreJeu } from './store';
 
+// Casino rouvert : la maintenance se teste dans PancarteCasino.test.tsx.
+vi.mock('../core/casino', async importOriginal => ({ ...await importOriginal<typeof import('../core/casino')>(), casinoEnMaintenance: () => false }));
+
 const stores: StoreJeu[] = [];
 afterEach(() => { cleanup(); stores.forEach(s => s.getState().arreter()); stores.length = 0; vi.restoreAllMocks(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 

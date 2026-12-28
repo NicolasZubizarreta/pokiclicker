@@ -11,6 +11,9 @@ import { PageCasino } from './PageCasino';
 import { PageCarte } from './PageCentre';
 import { storeJeu } from './store';
 
+// Casino rouvert : la maintenance se teste dans PancarteCasino.test.tsx.
+vi.mock('../core/casino', async importOriginal => ({ ...await importOriginal<typeof import('../core/casino')>(), casinoEnMaintenance: () => false }));
+
 const stores: StoreJeu[] = [];
 Object.defineProperties(HTMLDialogElement.prototype, {
   showModal: { configurable: true, value(this: HTMLDialogElement) { this.open = true; } },

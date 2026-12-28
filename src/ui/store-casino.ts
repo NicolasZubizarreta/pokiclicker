@@ -102,7 +102,7 @@ export function afficherCasino(region: DonneesRegion, precedent: AffichageCasino
   const acces = casino.accesCasino(kanto, etatMondeDe(region));
   const affichage: AffichageCasino = {
     acces: { ouvert: acces.ok, raison: acces.ok ? null : acces.raison ?? null },
-    jetons: region.jetons, nouveau: acces.ok && region.casinoVu !== true, blackjackEnCours: casino.vueBlackjack(region),
+    jetons: region.jetons, nouveau: acces.ok && region.casinoVu !== true && !casino.casinoEnMaintenance(), blackjackEnCours: casino.vueBlackjack(region),
     plusOuMoinsCarte: region.plusOuMoinsCarte ?? null, voltorbe: voltorbe.vueVoltorbe(region),
     objets: casino.objetsDuCasino(region), vip: etatVip(lireSuivi(region).jetons.mises),
   };

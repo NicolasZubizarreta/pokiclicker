@@ -40,7 +40,7 @@ export function StatistiquesSuivi({ suivi, tempsJeuMs, aujourdhui = new Date() }
       ['Œufs éclos', suivi.oeufsEclos], ['Boss vaincus', suivi.bossVaincus],
     ]} />
     <Carte titre="Argent dépensé" lignes={[
-      ...CATEGORIES_DEPENSE.map((cle): [string, number] => [depenses[cle], suivi.depenses[cle] ?? 0]),
+      ...CATEGORIES_DEPENSE.filter(cle => cle !== 'safari' || (suivi.depenses.safari ?? 0) > 0).map((cle): [string, number] => [depenses[cle], suivi.depenses[cle] ?? 0]),
       ['Total', Object.values(suivi.depenses).reduce((total, n) => total + n, 0)],
     ]} />
     <Carte titre="Casino" lignes={[

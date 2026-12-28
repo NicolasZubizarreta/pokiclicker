@@ -6,6 +6,7 @@ const instant = new Date('2026-10-28T12:00:00Z');
 const zones = (JSON.parse(readFileSync('data/regions/kanto/zones.json', 'utf8')) as { zones: { id: string }[] }).zones.map(z => z.id);
 const textes = Object.fromEntries((JSON.parse(readFileSync('data/deblocages.json', 'utf8')) as
   { deblocages: { id: string; texte: string }[] }).deblocages.map(d => [d.id, d.texte]));
+const maintenance = (JSON.parse(readFileSync('data/casino.json', 'utf8')) as { maintenance: { active: boolean } }).maintenance.active;
 const annoncesVuesComplet = ['sac', 'pc', 'pension', 'centre-commercial', 'casino', 'poke-radar-au-shop', 'poke-radar',
   'fauchage-au-shop', 'fauchage', 'auto-clic-au-shop', 'auto-clic'];
 /** Durée d'une annonce de déblocage (interface.annonceDeblocageMs), en pas de 100 ms. */
@@ -110,21 +111,27 @@ test('Tour Pokémon : l’annonce attend le dialogue de M. Fuji, puis Pension, C
   await annonce.getByRole('button', { name: 'Fermer' }).click();
   // Une fois fermée, le Centre commercial passe 3 s, puis le Casino (carte) reste.
   const apres = await relever(page, 8000);
-  expect(distincts(apres)).toEqual([textes['centre-commercial'], textes.casino]);
-  expect(apres.every(e => e.cadres <= 1)).toBe(true);
-  expect(apres.filter(e => e.texte === textes['centre-commercial']).length).toBeGreaterThanOrEqual(dureeAnnonce / 100 - 1);
-  expect(apres.filter(e => e.texte === textes['centre-commercial']).length).toBeLessThanOrEqual(dureeAnnonce / 100);
-  expect(apres.filter(e => e.texte === textes.casino).length).toBeGreaterThan(dureeAnnonce / 100);
-  expect(apres.at(-1)!.texte).toBe(textes.casino);
-  await expect(annonce.getByRole('button', { name: 'Y aller' })).toBeVisible();
-  expect((await regionSauvee(page)).annoncesVues).toEqual(['sac', 'pc', 'pension', 'centre-commercial']);
-  // Rechargée sans geste, elle revient (les deux autres ne reviennent pas).
-  await page.reload();
-  await expect(page.getByRole('button', { name: /^Attaquer / })).toBeVisible();
-  expect(distincts(await relever(page, 11000))).toEqual([textes.casino]);
-  await annonce.getByRole('button', { name: 'Fermer' }).click();
-  await expect(page.locator('[data-annonce-deblocage] p')).toHaveCount(0);
-  expect((await regionSauvee(page)).annoncesVues).toEqual(['sac', 'pc', 'pension', 'centre-commercial', 'casino']);
+  if (maintenance) {
+    // Casino en maintenance : seul le Centre commercial passe, rien n'est noté vu pour le casino.
+    expect(distincts(apres)).toEqual([textes['centre-commercial']]);
+    expect((await regionSauvee(page)).annoncesVues).toEqual(['sac', 'pc', 'pension', 'centre-commercial']);
+  } else {
+    expect(distincts(apres)).toEqual([textes['centre-commercial'], textes.casino]);
+    expect(apres.every(e => e.cadres <= 1)).toBe(true);
+    expect(apres.filter(e => e.texte === textes['centre-commercial']).length).toBeGreaterThanOrEqual(dureeAnnonce / 100 - 1);
+    expect(apres.filter(e => e.texte === textes['centre-commercial']).length).toBeLessThanOrEqual(dureeAnnonce / 100);
+    expect(apres.filter(e => e.texte === textes.casino).length).toBeGreaterThan(dureeAnnonce / 100);
+    expect(apres.at(-1)!.texte).toBe(textes.casino);
+    await expect(annonce.getByRole('button', { name: 'Y aller' })).toBeVisible();
+    expect((await regionSauvee(page)).annoncesVues).toEqual(['sac', 'pc', 'pension', 'centre-commercial']);
+    // Rechargée sans geste, elle revient (les deux autres ne reviennent pas).
+    await page.reload();
+    await expect(page.getByRole('button', { name: /^Attaquer / })).toBeVisible();
+    expect(distincts(await relever(page, 11000))).toEqual([textes.casino]);
+    await annonce.getByRole('button', { name: 'Fermer' }).click();
+    await expect(page.locator('[data-annonce-deblocage] p')).toHaveCount(0);
+    expect((await regionSauvee(page)).annoncesVues).toEqual(['sac', 'pc', 'pension', 'centre-commercial', 'casino']);
+  }
   await page.reload();
   await expect(page.getByRole('button', { name: /^Attaquer / })).toBeVisible();
   expect(distincts(await relever(page, 5000))).toEqual([]);
@@ -159,7 +166,8 @@ test('Ancienne sauvegarde qui a déjà tout débloqué : aucune annonce, tout es
     bossVaincus: zones, ameliorations: ['pokeradar', 'falseSwipe', 'leftovers'],
   }, ['evenementEnCours', 'annoncesVues']);
   expect(distincts(await relever(page, 6000))).toEqual([]);
-  expect((await regionSauvee(page)).annoncesVues).toEqual(annoncesVuesComplet);
+  // Casino en maintenance et jamais visité : son annonce attend la réouverture.
+  expect((await regionSauvee(page)).annoncesVues).toEqual(annoncesVuesComplet.filter(id => !maintenance || id !== 'casino'));
   await page.reload();
   await expect(page.getByRole('button', { name: /^Attaquer / })).toBeVisible();
   expect(distincts(await relever(page, 3000))).toEqual([]);

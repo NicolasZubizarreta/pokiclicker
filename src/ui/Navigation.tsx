@@ -16,7 +16,7 @@ export function Navigation({ page, choisir, signalCarte = false, inerte = false,
   const pensionNouveau = usePensionNouveau();
   const pension = useAccesPension();
   if (!telephone) return <BarreLaterale page={page} choisir={choisir} signalCarte={signalCarte} inerte={inerte} origineMonde={origineMonde} {...infos} />;
-  const active = page === 'Centre' ? 'Combat' : page === 'Monde' ? origineMonde : page === 'Casino' || page === 'Safari' || page === 'Pokédex' ? 'Menu' : page;
+  const active = page === 'Centre' ? 'Combat' : page === 'Monde' ? origineMonde : page === 'Casino' || page === 'Pokédex' ? 'Menu' : page;
   return (
     <nav aria-label="Navigation principale" inert={inerte}
       className="fixed inset-x-0 bottom-0 z-10 box-content border-t border-bordure bg-surface pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-1 pb-[env(safe-area-inset-bottom)]">

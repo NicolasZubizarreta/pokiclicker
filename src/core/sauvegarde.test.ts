@@ -741,3 +741,13 @@ describe('validation du schéma de version 6', () => {
     expect(() => validerDonneesRegion({ ...region, starterId: 1 })).not.toThrow();
   });
 });
+
+it('abandonne la visite d’un ancien Parc Safari, valide ou mal formée, sans toucher au reste', () => {
+  for (const visite of [{ pas: 10, balles: 5, captures: 0 }, 'illisible']) {
+    const region = { ...regionInitiale('kanto', 'kanto.route-1'), argent: 1234, equipe: [{ ...pokemon }], safariEnCours: visite };
+    expect(() => validerDonneesRegion(region)).not.toThrow();
+    expect(region).not.toHaveProperty('safariEnCours');
+    expect(region.argent).toBe(1234);
+    expect(region.equipe).toEqual([pokemon]);
+  }
+});

@@ -28,6 +28,12 @@
 /* Salle : décor en bandeau, accueil, cartes de jeux, colonne de la caisse */
 .cs-scene { position: relative; background: var(--region-accent-fond); border: calc(var(--spacing) / 2) solid var(--region-accent); border-radius: var(--rayon); overflow: hidden; }
 .cs-scene-img { width: 100%; height: auto; image-rendering: auto; }
+/* Maintenance : la pancarte et le décor partagent la même case, la scène grandit si la pancarte dépasse l'image. */
+.cs-scene-affiche { display: grid; }
+.cs-scene-affiche > * { grid-area: 1 / 1; min-width: 0; }
+.cs-scene-affiche .cs-scene-img { height: 100%; }
+.cs-pancarte { place-self: center; display: grid; gap: calc(var(--spacing) * 2); max-width: calc(var(--spacing) * 112); margin: calc(var(--spacing) * 4); padding: calc(var(--spacing) * 4) calc(var(--spacing) * 6); background: var(--region-accent-fond); border: calc(var(--spacing) / 2) solid var(--region-argent); border-radius: var(--rayon); color: var(--texte); text-align: center; }
+.cs-pancarte h1 { color: var(--region-accent); font-size: var(--text-2xl); line-height: var(--text-2xl--line-height); }
 .cs-colonne { display: grid; gap: calc(var(--spacing) * 4); min-width: 0; align-content: start; }
 .cs-accueil { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--spacing) * 3); }
 .cs-accueil h1 { font-size: var(--text-3xl); line-height: var(--text-3xl--line-height); }

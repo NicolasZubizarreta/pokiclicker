@@ -7,6 +7,7 @@ import { useGestesCarte } from './useGestesCarte';
 import { FicheZone, retenirTab } from './FicheZone';
 import { AccesDirects } from './AccesDirects';
 import { storeJeu } from './store';
+import { casinoEnMaintenance, chargerCasino } from '../core/casino';
 import { PastilleCasino, useCasinoNouveau } from './PastilleCasino';
 import { PastillePension, usePensionNouveau } from './PastillePension';
 import type { EtatForme } from './store';
@@ -149,7 +150,7 @@ export function CarteKanto({ quandArrive, quandCentre, quandCasino, quandPension
         {pensionNouveau && <PastillePension />}
       </AccesDirects>}
       {/* Accès direct au casino, sans passer par la fiche de Céladopole. */}
-      {casino.ouvert && quandCasino && <AccesDirects lieu="casino" nom="Casino" detail={casinoNouveau ? 'Nouveau ! Des jetons offerts à ta première visite' : 'Céladopole · Jetons, jeux et boutique'}
+      {casino.ouvert && quandCasino && <AccesDirects lieu="casino" nom="Casino" detail={casinoEnMaintenance() ? chargerCasino().maintenance.court : casinoNouveau ? 'Nouveau ! Des jetons offerts à ta première visite' : 'Céladopole · Jetons, jeux et boutique'}
         actif={vol.actif} quandChoisi={quandCasino}>
         {casinoNouveau && <PastilleCasino />}
       </AccesDirects>}
