@@ -56,10 +56,10 @@ export function CarteEquipe({ membre, renommer, retirerObjet, evolution, evoluer
             {renommer && !oeuf && <BoutonRenommer nom={nom} ouvrir={bouton => renommer(membre.pokemon.uid, bouton)} />}
           </span>
         </div><span>{oeuf ? progressionOeuf(oeuf) : `Niv. ${membre.pokemon.niveau}`}</span>
-        {!oeuf && membre.multiplicateur !== 1 && <span aria-label={`Avantage de type : ${libelleMultiplicateur(membre.multiplicateur)}`}
-          className={`plaque ml-1 tabular-nums ${couleursAvantage[nature(membre.multiplicateur)]}`}>{libelleMultiplicateur(membre.multiplicateur)}</span>}
       </div>
-      {!oeuf && <span className="hidden justify-self-start self-start text-region-accent lg:block">{formaterDps(membre.dps)} DPS</span>}
+      {!oeuf && <span className="hidden justify-self-start self-start text-region-accent lg:block">{formaterDps(membre.dps)} DPS
+        {membre.multiplicateur !== 1 && <span aria-label={`Avantage de type : ${libelleMultiplicateur(membre.multiplicateur)}`}
+          className={`ml-1 text-sm tabular-nums ${couleursAvantage[nature(membre.multiplicateur)]}`}>{libelleMultiplicateur(membre.multiplicateur)}</span>}</span>}
       {!oeuf && <div className="absolute inset-x-0 bottom-0 mx-1 mb-1 lg:static lg:mx-0 lg:mb-0 lg:col-start-2 lg:w-full lg:self-start">
         <BarreXp xp={membre.pokemon.xp} maximum={membre.xpMax} nom={nom} />
       </div>}

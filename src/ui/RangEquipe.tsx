@@ -21,9 +21,9 @@ export function RangEquipe({ membre, evolution, animation, ouvrirFiche }: Props)
     </span>
     <span className="min-w-0 flex-1">
       <span className="flex flex-wrap justify-between gap-x-2"><strong>{nom}<RepereTags pokemon={pokemon} /></strong><span>{pokemon.oeuf ? progressionOeuf(pokemon.oeuf) : `Niv. ${pokemon.niveau}`}</span></span>
-      {!pokemon.oeuf && membre.multiplicateur !== 1 && <span aria-label={`Avantage de type : ${libelleMultiplicateur(membre.multiplicateur)}`}
-        className={`plaque tabular-nums ${couleursAvantage[nature(membre.multiplicateur)]}`}>{libelleMultiplicateur(membre.multiplicateur)}</span>}
-      <span className="flex items-center justify-between gap-2">{!pokemon.oeuf && <span className="text-region-accent">{formaterDps(dps)} DPS</span>}
+      <span className="flex items-center justify-between gap-2">{!pokemon.oeuf && <span className="text-region-accent">{formaterDps(dps)} DPS
+        {membre.multiplicateur !== 1 && <span aria-label={`Avantage de type : ${libelleMultiplicateur(membre.multiplicateur)}`}
+          className={`ml-1 text-sm tabular-nums ${couleursAvantage[nature(membre.multiplicateur)]}`}>{libelleMultiplicateur(membre.multiplicateur)}</span>}</span>}
         {!pokemon.oeuf && (evolution ? <span className="texte-pret">Prêt à évoluer</span> : xpMax === 0 ? null : <span className="min-w-0 flex-1"><BarreXp xp={pokemon.xp} maximum={xpMax} nom={nom} /></span>)}
       </span>
     </span>
